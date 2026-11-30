@@ -3,1303 +3,1631 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Free Passage — a privacy primer: the case against mass surveillance, and the open-source tools to resist it.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0e0e0d">
 <title>Free Passage — Privacy Primer</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<script>document.documentElement.className += ' js';</script>
 <style>
+/* =========================================================
+   FREE PASSAGE — visual system
+   Ink on paper, one signal-red accent, system fonts only.
+   Motion lives behind prefers-reduced-motion: no-preference.
+   ========================================================= */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+@property --mx { syntax: '<percentage>'; inherits: true; initial-value: 30%; }
+@property --my { syntax: '<percentage>'; inherits: true; initial-value: 40%; }
+
 :root {
-  --black: #0a0a0a;
-  --white: #f7f7f5;
-  --mid: #888;
-  --rule: 2px solid var(--black);
-  --rule-thin: 1px solid #ccc;
-  --display: 'Barlow Condensed', sans-serif;
-  --body: 'Barlow', sans-serif;
+  --paper: #f3f1eb;
+  --paper-2: #e8e5dc;
+  --ink: #0e0e0d;
+  --ink-2: #1a1917;
+  --text: #2b2a27;
+  --muted: #57554f;
+  --muted-on-ink: #a9a69d;
+  --soft-on-ink: #d3d0c7;
+  --line: #cdc9be;
+  --line-ink: #2f2e2b;
+  --accent: #c42d12;
+  --accent-hi: #ff5b35;
+  --accent-soft: rgba(196, 45, 18, 0.2);
+
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: "Helvetica Neue", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --serif: "Iowan Old Style", "Palatino Linotype", Charter, Georgia, ui-serif, serif;
+
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --pad: clamp(1.25rem, 4vw, 3rem);
+  --nav-h: 56px;
 }
 
-html { scroll-behavior: smooth; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 body {
-  background: var(--white);
-  color: var(--black);
-  font-family: var(--body);
-  font-weight: 300;
-  font-size: 16px;
-  line-height: 1.65;
-  cursor: none;
-}
-
-/* CUSTOM CURSOR */
-.cursor {
-  position: fixed;
-  width: 10px; height: 10px;
-  background: var(--black);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 9999;
-  transform: translate(-50%, -50%);
-  transition: width 0.2s, height 0.2s;
-  mix-blend-mode: difference;
-}
-
-.cursor.hover { width: 40px; height: 40px; }
-
-/* NAV */
-nav {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 500;
-  background: var(--white);
-  border-bottom: var(--rule);
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: stretch;
-}
-
-.nav-logo {
-  font-family: var(--display);
-  font-weight: 900;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
   font-size: 1rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--accent); color: #fff; }
+
+a { color: inherit; }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.site-nav :focus-visible,
+.hero :focus-visible,
+footer :focus-visible { outline-color: var(--accent-hi); }
+
+main:focus { outline: none; }
+
+[id] { scroll-margin-top: calc(var(--nav-h) + 0.5rem); }
+
+/* SKIP LINK */
+.skip {
+  position: absolute;
+  left: 0.75rem;
+  top: -5rem;
+  z-index: 1000;
+  background: var(--accent);
+  color: #fff;
+  padding: 0.75rem 1rem;
+  font: 700 0.78rem/1 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: none;
-  color: var(--black);
-  padding: 0.9rem 1.5rem;
-  border-right: var(--rule);
+}
+.skip:focus { top: 0.75rem; outline-color: var(--ink); }
+
+/* =========================== NAV =========================== */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--paper);
+  border-bottom: 1px solid var(--line-ink);
+}
+
+.site-nav nav {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: stretch;
+  min-height: 56px;
+}
+
+.nav-logo {
   display: flex;
   align-items: center;
+  gap: 0.6rem;
+  padding: 0 var(--pad);
+  font: 900 1rem/1 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--paper);
+  text-decoration: none;
+  border-right: 1px solid var(--line-ink);
+  white-space: nowrap;
 }
+.nav-logo::before {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  background: var(--accent-hi);
+  flex-shrink: 0;
+  transition: transform 0.4s var(--ease);
+}
+.nav-logo:hover::before { transform: rotate(45deg); }
 
 .nav-links {
   display: flex;
   list-style: none;
-  padding: 0 1.5rem;
-  align-items: center;
+  padding-left: 0.5rem;
 }
-
-.nav-links li { border-right: 1px solid #ddd; }
 
 .nav-links a {
-  display: block;
-  padding: 0.9rem 1.2rem;
-  font-family: var(--display);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--mid);
-  text-decoration: none;
-  transition: color 0.15s, background 0.15s;
-}
-
-.nav-links a:hover { color: var(--white); background: var(--black); }
-
-.nav-right {
-  border-left: var(--rule);
-  padding: 0.9rem 1.5rem;
-  font-family: var(--display);
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--mid);
+  position: relative;
   display: flex;
   align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  font: 600 0.72rem/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-on-ink);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 1.1rem;
+  right: 1.1rem;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent-hi);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease);
+}
+.nav-links a:hover,
+.nav-links a[aria-current] { color: var(--paper); }
+.nav-links a:hover::after,
+.nav-links a[aria-current]::after { transform: scaleX(1); }
+.nav-links a:focus-visible { outline-offset: -4px; }
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0 var(--pad);
+  font: 0.68rem/1.3 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-on-ink);
+  border-left: 1px solid var(--line-ink);
 }
 
-/* HERO */
+/* scroll progress (CSS scroll-driven; invisible where unsupported) */
+.progress {
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 2px;
+  background: var(--accent-hi);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+/* =========================== HERO =========================== */
 .hero {
-  padding-top: 53px;
-  min-height: 100vh;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  min-height: calc(100vh - var(--nav-h));
+  min-height: calc(100svh - var(--nav-h));
   display: grid;
   grid-template-rows: 1fr auto;
-  border-bottom: var(--rule);
+  border-bottom: 2px solid var(--ink);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(70% 60% at 0% 100%, rgba(196, 45, 18, 0.30), transparent 70%),
+    radial-gradient(50% 45% at 100% 0%, rgba(243, 241, 235, 0.06), transparent 70%);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.08;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
 }
 
 .hero-main {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-bottom: var(--rule);
+  grid-template-columns: 1fr;
 }
 
 .hero-left {
-  padding: 3rem 2.5rem;
-  border-right: var(--rule);
+  padding: clamp(1.75rem, 5vw, 3rem) var(--pad);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 2.5rem;
+  border-bottom: 1px solid var(--line-ink);
+  min-width: 0;
 }
 
 .hero-tag {
-  font-family: var(--display);
-  font-size: 0.68rem;
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font: 600 0.7rem/1.4 var(--mono);
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--mid);
+  color: var(--muted-on-ink);
+}
+.hero-tag::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-hi);
+  flex-shrink: 0;
 }
 
-.hero-big-text {
+.hero-big {
+  position: relative;
   font-family: var(--display);
-  font-size: clamp(6rem, 14vw, 16rem);
   font-weight: 900;
-  line-height: 0.85;
-  letter-spacing: -0.04em;
-  color: var(--black);
-  opacity: 0;
-  animation: fadeIn 0.5s 0.1s forwards;
+  font-size: clamp(4.5rem, 22vw, 9.5rem);
+  line-height: 0.82;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  color: var(--paper);
+  margin-left: -0.04em;
+  --r: clamp(7rem, 24vw, 18rem);
 }
 
 .hero-right {
-  padding: 3rem 2.5rem;
+  padding: clamp(1.75rem, 5vw, 3rem) var(--pad);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-end;
+  gap: 2rem;
+  min-width: 0;
 }
 
 .hero-title {
   font-family: var(--display);
   font-weight: 900;
-  font-size: clamp(2.5rem, 4.5vw, 5rem);
+  font-size: clamp(2.4rem, 5vw, 4.75rem);
   line-height: 0.95;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   text-transform: uppercase;
-  opacity: 0;
-  animation: fadeIn 0.5s 0.3s forwards;
+}
+.hero-title .accent { color: var(--accent-hi); }
+
+.redact { position: relative; display: inline-block; }
+.redact::after {
+  content: "";
+  position: absolute;
+  inset: 0.04em -0.06em 0.02em;
+  background: var(--paper);
+  transform: scaleX(0);
+  transform-origin: right;
+  pointer-events: none;
 }
 
 .hero-sub {
-  font-size: 0.95rem;
-  color: #444;
-  max-width: 46ch;
+  font-size: 1rem;
   line-height: 1.75;
-  padding-top: 2rem;
-  border-top: var(--rule-thin);
-  opacity: 0;
-  animation: fadeIn 0.5s 0.5s forwards;
+  color: var(--soft-on-ink);
+  max-width: 46ch;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line-ink);
 }
 
 .hero-bottom {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--line-ink);
 }
 
 .hero-stat {
-  padding: 1.5rem 2rem;
-  border-right: 1px solid #ddd;
+  padding: 1.25rem var(--pad) 1.4rem;
+  border-right: 1px solid var(--line-ink);
+  min-width: 0;
 }
-
-.hero-stat:last-child { border-right: none; }
+.hero-stat:nth-child(2n) { border-right: none; }
+.hero-stat:nth-child(-n+2) { border-bottom: 1px solid var(--line-ink); }
 
 .hero-stat-num {
+  display: block;
   font-family: var(--display);
   font-weight: 900;
-  font-size: 2rem;
-  letter-spacing: -0.02em;
-  display: block;
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
   line-height: 1;
-  margin-bottom: 0.3rem;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.45rem;
 }
 
 .hero-stat-label {
-  font-size: 0.72rem;
+  display: block;
+  font: 0.68rem/1.45 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--mid);
+  color: var(--muted-on-ink);
 }
 
-/* SECTION HEADER */
-.section-header {
+/* ======================= SECTION SHELL ======================= */
+.section { border-bottom: 2px solid var(--ink); }
+
+.sec-head {
   display: grid;
   grid-template-columns: auto 1fr;
-  align-items: center;
-  border-bottom: var(--rule);
+  align-items: end;
+  gap: 1rem 1.5rem;
+  padding: clamp(3rem, 9vw, 6.5rem) var(--pad) 1.5rem;
+  border-bottom: 2px solid var(--ink);
 }
 
-.section-num {
+.sec-num {
+  font: 700 0.75rem/1 var(--mono);
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  padding-bottom: 0.6em;
+}
+
+.sec-title {
   font-family: var(--display);
   font-weight: 900;
-  font-size: 0.72rem;
-  letter-spacing: 0.2em;
-  padding: 0.8rem 1.5rem;
-  border-right: var(--rule);
-  color: var(--mid);
-}
-
-.section-title-bar {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 0.72rem;
-  letter-spacing: 0.2em;
+  font-size: clamp(2.25rem, 7vw, 5.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.035em;
   text-transform: uppercase;
-  padding: 0.8rem 1.5rem;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
-/* MANIFESTO */
-.manifesto-wrap { border-bottom: var(--rule); }
-
-.manifesto-body {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
+.sec-sub {
+  display: block;
+  margin-top: 1rem;
+  font: 600 clamp(0.7rem, 1.4vw, 0.85rem)/1.5 var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--muted);
 }
+
+/* ========================= MANIFESTO ========================= */
+.manifesto-body { display: grid; grid-template-columns: 1fr; }
 
 .manifesto-left {
-  padding: 4rem 2.5rem;
-  border-right: var(--rule);
+  padding: clamp(2.5rem, 6vw, 4.5rem) var(--pad);
+  border-bottom: 1px solid var(--line);
 }
 
 .manifesto-big {
   font-family: var(--display);
   font-weight: 900;
-  font-size: clamp(3rem, 6vw, 7rem);
-  line-height: 0.9;
+  font-size: clamp(3rem, 9vw, 6.5rem);
+  line-height: 0.88;
+  letter-spacing: -0.04em;
   text-transform: uppercase;
-  letter-spacing: -0.03em;
 }
+.manifesto-big .hl { color: var(--accent); }
 
 .manifesto-sub {
-  font-family: var(--body);
-  font-weight: 300;
+  font-family: var(--serif);
   font-style: italic;
-  font-size: 0.85rem;
-  color: var(--mid);
+  font-size: 1.1rem;
+  line-height: 1.55;
+  color: var(--muted);
   margin-top: 2rem;
-  line-height: 1.6;
-  max-width: 24ch;
+  padding-top: 1.25rem;
+  max-width: 28ch;
+  position: relative;
+}
+.manifesto-sub::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0;
+  width: 3rem;
+  height: 2px;
+  background: var(--accent);
 }
 
 .manifesto-right {
-  padding: 4rem 3rem;
+  padding: clamp(2.5rem, 6vw, 4.5rem) var(--pad);
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem 3rem;
+  gap: 1.75rem;
   align-content: start;
 }
 
 .manifesto-p {
-  font-size: 0.95rem;
+  font-size: 1rem;
   line-height: 1.8;
-  color: #333;
-  opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.6s, transform 0.6s;
+  color: var(--text);
+  max-width: 68ch;
+}
+.manifesto-p.full {
+  font-family: var(--serif);
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  line-height: 1.55;
+  color: var(--ink);
+}
+.manifesto-p strong {
+  font-weight: 700;
+  color: var(--ink);
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)) no-repeat 0 88% / 100% 0.45em;
 }
 
-.manifesto-p.visible { opacity: 1; transform: none; }
-.manifesto-p.full { grid-column: 1 / -1; }
-.manifesto-p strong { font-weight: 600; color: var(--black); }
-
-/* WHO */
-.who-wrap { border-bottom: var(--rule); }
-
+/* ============================ WHO ============================ */
 .who-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr;
+  gap: 1px;
+  background: var(--line);
 }
 
 .who-card {
-  padding: 2.5rem 2rem;
-  border-right: 1px solid #ccc;
-  border-bottom: 1px solid #ccc;
-  transition: background 0.15s, color 0.15s;
   position: relative;
   overflow: hidden;
+  background: var(--paper);
+  padding: 4.5rem var(--pad) 2.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  transition: background 0.35s var(--ease), color 0.35s var(--ease);
 }
 
-.who-card:nth-child(3n) { border-right: none; }
-.who-card:nth-child(n+4) { border-bottom: none; }
-.who-card:hover { background: var(--black); color: var(--white); }
-.who-card:hover .who-label, .who-card:hover .who-desc { color: rgba(247,247,245,0.5); }
-.who-card:hover .who-bg-num { color: rgba(255,255,255,0.05); }
+.who-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--accent-hi);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease);
+}
 
 .who-bg-num {
+  position: absolute;
+  top: 0.6rem;
+  right: 1rem;
   font-family: var(--display);
   font-weight: 900;
   font-size: 5rem;
   line-height: 1;
-  color: #e8e8e6;
-  position: absolute;
-  top: 0.8rem;
-  right: 1rem;
-  transition: color 0.15s;
+  letter-spacing: -0.04em;
+  color: var(--paper-2);
   pointer-events: none;
+  transition: color 0.35s, transform 0.5s var(--ease);
 }
 
 .who-label {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 0.7rem;
+  font: 700 0.68rem/1.4 var(--mono);
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: var(--mid);
+  color: var(--accent);
   margin-bottom: 0.5rem;
-  transition: color 0.15s;
+  transition: color 0.35s;
 }
 
 .who-title {
   font-family: var(--display);
   font-weight: 900;
-  font-size: 1.5rem;
+  font-size: 1.65rem;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
   text-transform: uppercase;
-  letter-spacing: -0.01em;
   margin-bottom: 0.6rem;
-  line-height: 1.1;
 }
 
 .who-desc {
-  font-size: 0.84rem;
-  color: #555;
+  font-size: 0.94rem;
   line-height: 1.6;
-  transition: color 0.15s;
+  color: var(--muted);
+  max-width: 40ch;
+  transition: color 0.35s;
 }
 
-/* TOOLS */
-.tools-wrap { border-bottom: var(--rule); }
+@media (hover: hover) {
+  .who-card:hover { background: var(--ink); color: var(--paper); }
+  .who-card:hover::before { transform: scaleX(1); }
+  .who-card:hover .who-bg-num { color: var(--ink-2); transform: translateY(-4px); }
+  .who-card:hover .who-label { color: var(--accent-hi); }
+  .who-card:hover .who-desc { color: var(--muted-on-ink); }
+}
 
-.tool-category { border-bottom: 1px solid #ccc; }
+/* ========================= ACCORDIONS ========================= */
+.acc-h { font: inherit; }
+
+.acc-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s;
+}
+.acc-btn:focus-visible { outline-offset: -4px; }
+
+.acc-icon {
+  position: relative;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+.acc-icon::before,
+.acc-icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(50% - 1px);
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  transition: transform 0.4s var(--ease);
+}
+.acc-icon::after { transform: rotate(90deg); }
+.acc.open .acc-icon::after { transform: rotate(0deg); }
+
+.acc-panel {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.acc-inner { min-height: 0; overflow: hidden; }
+.js .acc:not(.open) > .acc-panel {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+
+/* =========================== TOOLS =========================== */
+.tool-category { border-bottom: 1px solid var(--line); }
 .tool-category:last-child { border-bottom: none; }
 
-.tool-cat-header {
+.cat-btn {
   display: grid;
-  grid-template-columns: 3.5rem 1fr auto;
+  grid-template-columns: 2.75rem 1fr auto;
+  grid-template-areas: "l n i" "l m i";
   align-items: center;
-  cursor: pointer;
-  transition: background 0.15s;
-  user-select: none;
 }
 
-.tool-cat-header:hover { background: #f0f0ee; }
-
-.tool-cat-num {
-  font-family: var(--display);
-  font-weight: 900;
-  font-size: 0.72rem;
-  color: var(--mid);
-  padding: 1.2rem;
-  border-right: 1px solid #ddd;
-  text-align: center;
-  letter-spacing: 0.1em;
+.cat-letter {
+  grid-area: l;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  font: 700 0.85rem/1 var(--mono);
+  color: var(--muted);
+  border-right: 1px solid var(--line);
+  transition: background 0.3s, color 0.3s;
 }
 
-.tool-cat-name {
+.cat-name {
+  grid-area: n;
+  padding: 1.15rem 1rem 0.2rem 1.1rem;
   font-family: var(--display);
-  font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: 0.04em;
+  font-weight: 800;
+  font-size: clamp(1.05rem, 2.2vw, 1.45rem);
+  line-height: 1.15;
+  letter-spacing: -0.005em;
   text-transform: uppercase;
-  padding: 1.2rem 1.8rem;
 }
 
-.tool-cat-meta {
-  padding: 1.2rem 1.5rem;
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  font-family: var(--display);
-  font-size: 0.7rem;
+.cat-meta {
+  grid-area: m;
+  padding: 0 1rem 1.1rem 1.1rem;
+  font: 0.68rem/1 var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--mid);
+  color: var(--muted);
+  white-space: nowrap;
 }
 
-.tool-cat-arrow { transition: transform 0.3s; }
-.tool-category.open .tool-cat-arrow { transform: rotate(180deg); }
+.cat-btn .acc-icon { grid-area: i; margin: 0 1.1rem 0 0.5rem; }
 
-.tool-list { display: none; border-top: 1px solid #ddd; }
-.tool-category.open .tool-list { display: block; }
+@media (hover: hover) {
+  .cat-btn:hover { background: var(--paper-2); }
+  .cat-btn:hover .cat-letter { color: var(--accent); }
+}
+.tool-category.open .cat-letter { background: var(--ink); color: var(--paper); }
+
+.tool-list { border-top: 1px solid var(--line); }
 
 .tool-item {
+  position: relative;
   display: grid;
-  grid-template-columns: 3.5rem 1fr auto;
-  align-items: start;
-  border-bottom: 1px solid #e8e8e6;
-  transition: background 0.15s;
+  grid-template-columns: 2.75rem 1fr;
+  border-top: 1px solid var(--line);
+  transition: background 0.25s;
+}
+.tool-item:first-child { border-top: none; }
+
+.tool-item::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.4s var(--ease);
 }
 
-.tool-item:last-child { border-bottom: none; }
-.tool-item:hover { background: #f2f2f0; }
+@media (hover: hover) {
+  .tool-item:hover { background: rgba(14, 14, 13, 0.035); }
+  .tool-item:hover::before { transform: scaleY(1); }
+}
 
 .tool-idx {
-  font-family: var(--display);
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: #ccc;
-  padding: 1.5rem 0;
+  grid-row: span 2;
+  font: 0.7rem/1 var(--mono);
+  color: var(--muted);
   text-align: center;
-  border-right: 1px solid #e8e8e6;
-  align-self: stretch;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 1.6rem;
+  padding-top: 1.55rem;
+  border-right: 1px solid var(--line);
 }
 
-.tool-body { padding: 1.4rem 1.8rem; }
+.tool-body { padding: 1.35rem 1.1rem 0.85rem; min-width: 0; }
 
 .tool-name {
   font-family: var(--display);
-  font-weight: 700;
-  font-size: 1rem;
-  letter-spacing: 0.05em;
+  font-weight: 800;
+  font-size: 1.12rem;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.35rem;
 }
 
 .tool-desc {
-  font-size: 0.85rem;
-  color: #555;
+  font-size: 0.94rem;
   line-height: 1.65;
-  max-width: 62ch;
+  color: var(--muted);
+  max-width: 64ch;
 }
 
 .tool-url {
   display: inline-block;
-  margin-top: 0.5rem;
-  font-family: var(--display);
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
+  margin-top: 0.7rem;
+  padding: 0.15rem 0;
+  font: 600 0.72rem/1.4 var(--mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--mid);
+  color: var(--ink);
   text-decoration: none;
-  border-bottom: 1px solid transparent;
-  transition: color 0.2s, border-color 0.2s;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+  transition: background-size 0.35s var(--ease), color 0.2s;
+  overflow-wrap: anywhere;
 }
-
-.tool-url:hover { color: var(--black); border-color: var(--black); }
+.tool-url:hover,
+.tool-url:focus-visible { color: var(--accent); background-size: 100% 1px; }
 
 .tool-badges {
-  padding: 1.4rem 1.5rem;
   display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0 1.1rem 1.35rem;
 }
 
 .badge {
-  font-family: var(--display);
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font: 700 0.62rem/1 var(--mono);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  padding: 0.15rem 0.5rem;
+  padding: 0.38rem 0.5rem;
   border: 1px solid;
   white-space: nowrap;
 }
+.badge-free   { border-color: var(--ink); color: var(--ink); }
+.badge-open   { border-color: var(--muted); color: var(--muted); }
+.badge-paid   { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.badge-crypto { border-color: var(--accent); color: var(--accent); border-style: dashed; }
 
-.badge-free { border-color: var(--black); color: var(--black); }
-.badge-open { border-color: #aaa; color: #aaa; }
-.badge-paid { background: var(--black); color: var(--white); border-color: var(--black); }
-.badge-crypto { border-color: #aaa; color: #aaa; border-style: dashed; }
+/* ============================ FAQ ============================ */
+.faq-list { counter-reset: faq; }
+.faq-item { border-bottom: 1px solid var(--line); counter-increment: faq; }
+.faq-item:last-child { border-bottom: none; }
 
-/* FEED */
-.feed-wrap { border-bottom: var(--rule); }
-
-.feed-controls {
-  display: flex;
-  border-bottom: 1px solid #ccc;
-}
-
-.feed-btn {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 0.68rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  padding: 0.9rem 1.5rem;
-  background: none;
-  border: none;
-  border-right: 1px solid #ddd;
-  color: var(--mid);
-  cursor: none;
-  transition: background 0.15s, color 0.15s;
-}
-
-.feed-btn.active, .feed-btn:hover { background: var(--black); color: var(--white); }
-
-.feed-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.feed-card {
-  padding: 2rem;
-  border-right: 1px solid #ddd;
-  border-bottom: 1px solid #ddd;
-  position: relative;
-  transition: background 0.15s;
-  min-height: 180px;
-}
-
-.feed-card:hover { background: #f0f0ee; }
-.feed-card:nth-child(3n) { border-right: none; }
-
-.feed-card a {
-  position: absolute;
-  inset: 0;
-  text-decoration: none;
-}
-
-.feed-source {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 0.65rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--mid);
-  margin-bottom: 0.6rem;
-}
-
-.feed-title {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 1rem;
-  line-height: 1.3;
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-  margin-bottom: 0.6rem;
-  color: var(--black);
-}
-
-.feed-desc {
-  font-size: 0.82rem;
-  color: #666;
-  line-height: 1.6;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.feed-date {
-  font-family: var(--display);
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
-  color: #bbb;
-  margin-top: 1rem;
-}
-
-.feed-loading {
-  grid-column: 1/-1;
-  padding: 4rem 2rem;
-  font-family: var(--display);
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--mid);
+.faq-btn {
   display: flex;
   align-items: center;
   gap: 1rem;
+  padding: 1.4rem var(--pad);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(1.05rem, 2.2vw, 1.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+}
+.faq-btn::before {
+  content: counter(faq, decimal-leading-zero);
+  content: counter(faq, decimal-leading-zero) / "";
+  align-self: flex-start;
+  padding-top: 0.35em;
+  min-width: 1.8rem;
+  font: 700 0.7rem/1 var(--mono);
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  transition: color 0.25s;
+}
+.faq-q { flex: 1; min-width: 0; }
+
+@media (hover: hover) {
+  .faq-btn:hover { background: var(--paper-2); }
+}
+.faq-item.open .faq-btn { background: var(--ink); color: var(--paper); }
+.faq-item.open .faq-btn::before,
+.faq-item.open .faq-btn .acc-icon { color: var(--accent-hi); }
+.faq-item.open .faq-btn:focus-visible { outline-color: var(--accent-hi); }
+
+.faq-a-body {
+  padding: 2rem var(--pad) 2.5rem;
+  border-top: 1px solid var(--line);
 }
 
-.spinner {
-  width: 14px; height: 14px;
-  border: 2px solid #ddd;
-  border-top-color: var(--black);
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
-  flex-shrink: 0;
+.faq-a-body p {
+  font-size: 1.02rem;
+  line-height: 1.8;
+  color: var(--text);
+  margin-bottom: 1.1rem;
+  max-width: 72ch;
 }
+.faq-a-body p:last-child { margin-bottom: 0; }
+.faq-a-body strong { font-weight: 700; color: var(--ink); }
 
-/* FOOTER */
+.faq-a-body a {
+  font: 700 0.75rem/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.faq-a-body a:hover { color: var(--ink); }
+
+/* ========================== FOOTER ========================== */
 footer {
-  border-top: var(--rule);
+  background: var(--ink);
+  color: var(--muted-on-ink);
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr;
 }
 
 .footer-cell {
-  padding: 2rem 1.8rem;
-  border-right: 1px solid #ddd;
-  font-size: 0.78rem;
-  color: var(--mid);
-  line-height: 1.7;
+  padding: 2.5rem var(--pad);
+  border-bottom: 1px solid var(--line-ink);
+  font-size: 0.92rem;
+  line-height: 1.75;
 }
-
-.footer-cell:last-child { border-right: none; }
-.footer-cell a { color: var(--mid); text-decoration: none; border-bottom: 1px solid transparent; transition: color 0.2s, border-color 0.2s; }
-.footer-cell a:hover { color: var(--black); border-color: var(--black); }
+.footer-cell:last-child { border-bottom: none; }
 
 .footer-brand {
+  display: block;
   font-family: var(--display);
   font-weight: 900;
-  font-size: 1.6rem;
-  letter-spacing: -0.01em;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
   text-transform: uppercase;
-  color: var(--black);
-  display: block;
-  margin-bottom: 0.5rem;
+  color: var(--paper);
+  margin-bottom: 1rem;
 }
 
-/* REVEAL */
-.reveal {
-  opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 0.5s, transform 0.5s;
+.footer-cell a {
+  color: var(--paper);
+  text-decoration: none;
+  background: linear-gradient(var(--accent-hi), var(--accent-hi)) no-repeat 0 100% / 0 1px;
+  transition: background-size 0.35s var(--ease), color 0.2s;
 }
-.reveal.visible { opacity: 1; transform: none; }
+.footer-cell a:hover,
+.footer-cell a:focus-visible { color: var(--accent-hi); background-size: 100% 1px; }
 
-@keyframes fadeIn { to { opacity: 1; } }
-@keyframes spin { to { transform: rotate(360deg); } }
+/* ======================== BREAKPOINTS ======================== */
+@media (max-width: 600px) {
+  :root { --nav-h: 97px; }
+  .site-nav nav {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "logo right" "links links";
+    min-height: 0;
+  }
+  .nav-logo { grid-area: logo; border-right: 0; min-height: 52px; padding: 0 1rem; }
+  .nav-right {
+    grid-area: right;
+    border-left: 0;
+    padding: 0 1rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.06em;
+    text-align: right;
+  }
+  .nav-links {
+    grid-area: links;
+    padding: 0;
+    border-top: 1px solid var(--line-ink);
+  }
+  .nav-links li { flex: 1; border-right: 1px solid var(--line-ink); }
+  .nav-links li:last-child { border-right: none; }
+  .nav-links a { padding: 0 0.25rem; letter-spacing: 0.1em; font-size: 0.68rem; }
+  .nav-links a::after { left: 0.75rem; right: 0.75rem; }
+}
 
-/* RESPONSIVE */
-@media (max-width: 900px) {
-  .hero-main { grid-template-columns: 1fr; }
-  .hero-left { border-right: none; border-bottom: var(--rule); }
-  .hero-bottom { grid-template-columns: 1fr 1fr; }
-  .manifesto-body { grid-template-columns: 1fr; }
-  .manifesto-left { border-right: none; border-bottom: var(--rule); }
-  .manifesto-right { grid-template-columns: 1fr; }
-  .who-grid { grid-template-columns: 1fr 1fr; }
-  .who-card:nth-child(2n) { border-right: none; }
-  .who-card:nth-child(n+5) { border-bottom: none; }
-  .feed-grid { grid-template-columns: 1fr 1fr; }
-  .feed-card:nth-child(2n) { border-right: none; }
-  footer { grid-template-columns: 1fr; }
-  .footer-cell { border-right: none; border-bottom: 1px solid #ddd; }
+@media (min-width: 601px) and (max-width: 899px) {
   .nav-right { display: none; }
 }
 
-@media (max-width: 600px) {
-  .nav-links { display: none; }
-  .who-grid { grid-template-columns: 1fr; }
-  .who-card { border-right: none; }
-  .feed-grid { grid-template-columns: 1fr; }
-  .feed-card { border-right: none; }
-}
-/* FAQ */
-.faq-wrap { border-bottom: var(--rule); }
-
-.faq-item {
-  border-bottom: 1px solid #ccc;
+@media (min-width: 600px) {
+  .who-grid { grid-template-columns: 1fr 1fr; }
 }
 
-.faq-item:last-child { border-bottom: none; }
+@media (min-width: 700px) {
+  .cat-btn {
+    grid-template-columns: 3.5rem 1fr auto auto;
+    grid-template-areas: "l n m i";
+  }
+  .cat-name { padding: 1.35rem 1.5rem; }
+  .cat-meta { padding: 0 1rem; }
+  .cat-btn .acc-icon { margin: 0 1.5rem 0 0.5rem; }
 
-.faq-q {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1.6rem 2rem;
-  cursor: pointer;
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  gap: 2rem;
-  transition: background 0.15s;
-  user-select: none;
+  .tool-item { grid-template-columns: 3.5rem 1fr auto; }
+  .tool-idx { grid-row: auto; }
+  .tool-body { padding: 1.4rem 1.5rem 1.5rem; }
+  .tool-badges {
+    flex-direction: column;
+    align-items: flex-end;
+    padding: 1.45rem 1.5rem;
+  }
+  .faq-btn { gap: 1.5rem; }
+  .faq-btn::before { min-width: 2.5rem; }
+  .faq-a-body { padding-left: calc(var(--pad) + 4rem); }
 }
 
-.faq-q:hover { background: #f0f0ee; }
-.faq-item.open .faq-q { background: var(--black); color: var(--white); }
+@media (min-width: 900px) {
+  .hero-main { grid-template-columns: 1.2fr 1fr; }
+  .hero-left { border-bottom: none; border-right: 1px solid var(--line-ink); }
+  .hero-right { justify-content: space-between; }
+  .hero-big { font-size: clamp(6rem, 13vw, 15rem); }
+  .hero-bottom { grid-template-columns: repeat(4, 1fr); }
+  .hero-stat:nth-child(n) { border-bottom: none; border-right: 1px solid var(--line-ink); }
+  .hero-stat:last-child { border-right: none; }
 
-.faq-arrow {
-  font-size: 0.75rem;
-  flex-shrink: 0;
-  transition: transform 0.3s;
-  color: var(--mid);
+  .manifesto-body { grid-template-columns: 1fr 2fr; }
+  .manifesto-left { border-bottom: none; border-right: 1px solid var(--line); }
+  .manifesto-sticky { position: sticky; top: calc(var(--nav-h) + 2.5rem); }
+
+  .who-grid { grid-template-columns: repeat(3, 1fr); }
+  .who-card { min-height: 17rem; }
+
+  footer { grid-template-columns: 1.2fr 1fr 1fr; }
+  .footer-cell { border-bottom: none; border-right: 1px solid var(--line-ink); }
+  .footer-cell:last-child { border-right: none; }
 }
 
-.faq-item.open .faq-arrow { transform: rotate(180deg); color: rgba(247,247,245,0.5); }
-
-.faq-a {
-  display: none;
-  padding: 2rem 2rem 2.5rem;
-  border-top: 1px solid #e0e0de;
-  background: var(--white);
+@media (min-width: 1100px) {
+  .manifesto-right { grid-template-columns: 1fr 1fr; gap: 2.25rem 3rem; }
+  .manifesto-p.full { grid-column: 1 / -1; }
 }
 
-.faq-item.open .faq-a { display: block; }
-
-.faq-a p {
-  font-size: 0.95rem;
-  line-height: 1.8;
-  color: #333;
-  margin-bottom: 1.1rem;
-  max-width: 80ch;
+/* =========================== MOTION ===========================
+   Everything that moves on its own lives here. With
+   prefers-reduced-motion: reduce, none of this applies and all
+   content is visible and static by default.                      */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes unredact { 0%, 30% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes progress { to { transform: scaleX(1); } }
+@keyframes drift {
+  0%   { --mx: 12%; --my: 22%; }
+  35%  { --mx: 78%; --my: 42%; }
+  70%  { --mx: 30%; --my: 82%; }
+  100% { --mx: 72%; --my: 18%; }
 }
 
-.faq-a p:last-child { margin-bottom: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 
-.faq-a strong { font-weight: 600; color: var(--black); }
+  @supports (animation-timeline: scroll()) {
+    .progress { animation: progress linear both; animation-timeline: scroll(root); }
+  }
 
-.faq-a a {
-  color: var(--mid);
-  text-decoration: none;
-  border-bottom: 1px solid #ccc;
-  transition: color 0.2s, border-color 0.2s;
-  font-family: var(--display);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
+  .hero-tag::before { animation: pulse 2.4s ease-in-out infinite; }
+
+  .hero .rise { animation: rise 0.9s var(--ease) both; animation-delay: var(--delay, 0s); }
+
+  .redact::after { animation: unredact 1.1s var(--ease) both; animation-delay: var(--delay, 0.4s); }
+
+  /* searchlight: outlined wordmark, lit where the light falls */
+  .js .hero-big {
+    color: rgba(243, 241, 235, 0.06);
+    -webkit-text-stroke: 1px rgba(243, 241, 235, 0.4);
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+  .js .hero-big::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    white-space: pre-line;
+    color: var(--paper);
+    -webkit-text-stroke: 0;
+    -webkit-mask-image: radial-gradient(circle var(--r) at var(--mx) var(--my), #000 22%, transparent 72%);
+    mask-image: radial-gradient(circle var(--r) at var(--mx) var(--my), #000 22%, transparent 72%);
+    pointer-events: none;
+  }
+  .js .hero-big.tracking {
+    animation: none;
+    transition: --mx 0.35s var(--ease), --my 0.35s var(--ease);
+  }
+
+  /* scroll reveal — only hidden when JS + motion are both available */
+  .js .reveal:not(.visible) { opacity: 0; }
+  .js .reveal.visible { animation: rise 0.8s var(--ease) both; }
+
+  .js .manifesto-p strong { transition: background-size 1.1s var(--ease) 0.5s; }
+  .js .manifesto-p:not(.visible) strong { background-size: 0 0.45em; }
+
+  .acc-panel { transition: grid-template-rows 0.45s var(--ease), visibility 0.45s; }
 }
 
-.faq-a a:hover { color: var(--black); border-color: var(--black); }
-
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
 </style>
 </head>
 <body>
 
-<div class="cursor" id="cursor"></div>
+<a class="skip" href="#main">Skip to content</a>
 
-<nav>
-  <a href="#" class="nav-logo">Free Passage</a>
-  <ul class="nav-links">
-    <li><a href="#manifesto">Manifesto</a></li>
-    <li><a href="#who">Who</a></li>
-    <li><a href="#tools">Tools</a></li>
-    <li><a href="#faq">FAQ</a></li>
-  </ul>
-  <div class="nav-right">No tracking · No cookies</div>
-</nav>
+<header class="site-nav">
+  <nav aria-label="Primary">
+    <a href="#" class="nav-logo">Free Passage</a>
+    <ul class="nav-links">
+      <li><a href="#manifesto">Manifesto</a></li>
+      <li><a href="#who">Who</a></li>
+      <li><a href="#tools">Tools</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <p class="nav-right">No tracking · No cookies</p>
+  </nav>
+  <div class="progress" aria-hidden="true"></div>
+</header>
+
+<main id="main" tabindex="-1">
 
 <!-- HERO -->
-<section class="hero">
+<section class="hero" aria-labelledby="hero-title">
   <div class="hero-main">
     <div class="hero-left">
-      <div class="hero-tag">A Privacy Primer — Vol. I</div>
-      <div class="hero-big-text">FREE<br>PAS<br>SAGE</div>
+      <p class="hero-tag rise" style="--delay:.05s">A Privacy Primer — Vol. I</p>
+      <div class="rise" style="--delay:.15s">
+        <div class="hero-big" aria-hidden="true" data-text="FREE&#10;PAS&#10;SAGE">FREE<br>PAS<br>SAGE</div>
+      </div>
     </div>
     <div class="hero-right">
-      <h1 class="hero-title">Your Silence<br>Is Not<br>Consent.</h1>
-      <p class="hero-sub">Governments are dismantling the conditions for private thought. This is a practical guide for anyone who believes that what you read, say, and organise should remain your own business — not a dataset.</p>
+      <h1 class="hero-title rise" id="hero-title" style="--delay:.25s"><span class="redact" style="--delay:.45s">Your Silence</span><br><span class="redact" style="--delay:.6s">Is Not</span><br><span class="redact accent" style="--delay:.75s">Consent.</span></h1>
+      <p class="hero-sub rise" style="--delay:.6s">Governments are dismantling the conditions for private thought. This is a practical guide for anyone who believes that what you read, say, and organise should remain your own business — not a dataset.</p>
     </div>
   </div>
   <div class="hero-bottom">
-    <div class="hero-stat">
+    <div class="hero-stat rise" style="--delay:.8s">
       <span class="hero-stat-num">147</span>
       <span class="hero-stat-label">Countries with mass surveillance</span>
     </div>
-    <div class="hero-stat">
+    <div class="hero-stat rise" style="--delay:.88s">
       <span class="hero-stat-num">0</span>
       <span class="hero-stat-label">Reasons needed to want privacy</span>
     </div>
-    <div class="hero-stat">
-      <span class="hero-stat-num">23</span>
+    <div class="hero-stat rise" style="--delay:.96s">
+      <span class="hero-stat-num">28</span>
       <span class="hero-stat-label">Curated open-source tools</span>
     </div>
-    <div class="hero-stat">
+    <div class="hero-stat rise" style="--delay:1.04s">
       <span class="hero-stat-num">∞</span>
       <span class="hero-stat-label">Your right to remain yourself</span>
     </div>
   </div>
 </section>
 
-<!-- MANIFESTO -->
-<div class="manifesto-wrap" id="manifesto">
-  <div class="section-header">
-    <div class="section-num">01</div>
-    <div class="section-title-bar">Manifesto</div>
-  </div>
+<!-- 01 MANIFESTO -->
+<section class="section" id="manifesto" aria-labelledby="manifesto-title">
+  <header class="sec-head">
+    <span class="sec-num">01</span>
+    <h2 class="sec-title" id="manifesto-title">Manifesto</h2>
+  </header>
   <div class="manifesto-body">
     <div class="manifesto-left">
-      <div class="manifesto-big">Privacy<br>is not<br>a crime.</div>
-      <div class="manifesto-sub">It is the condition under which everything else — thought, speech, dissent — becomes possible.</div>
+      <div class="manifesto-sticky">
+        <p class="manifesto-big">Privacy<br>is <span class="hl">not</span><br>a crime.</p>
+        <p class="manifesto-sub">It is the condition under which everything else — thought, speech, dissent — becomes possible.</p>
+      </div>
     </div>
     <div class="manifesto-right">
-      <p class="manifesto-p full">Privacy is not the refuge of those with something to hide. It is the condition under which people think freely, speak honestly, organise collectively, and live without fear. When that condition erodes, something irreversible happens to society — not all at once, but incrementally, in the small self-censorships that accumulate into silence.</p>
-      <p class="manifesto-p">Governments are moving to dismantle end-to-end encryption, require identity verification for ordinary online activity, and build the infrastructure of mass surveillance under the banner of safety. <strong>The banner changes. The infrastructure remains.</strong> Iran can cut 80 million people off from the open internet with a single order. That capability was not built overnight — it was assembled quietly, justified incrementally, normalised before anyone noticed the door closing.</p>
-      <p class="manifesto-p">The playbook is now being applied in liberal democracies. The UK proposes mandatory age verification — effectively a digital ID for the entire internet — framed as child protection. Similar legislation moves in the EU and US. Once infrastructure exists to verify identity before access, the question of <em>what</em> it restricts becomes purely political, answered by whoever holds power next. VPN bans are already being discussed as the logical next step.</p>
-      <p class="manifesto-p">The people who need privacy most are not criminals. Ross Ulbricht spent a decade in federal prison. The developers of Tornado Cash — a privacy tool, open-source code, mathematics — were prosecuted for writing software. <strong>Code is speech. Mathematics is not a crime.</strong> When governments jail developers for publishing privacy tools, the message to every engineer is explicit: build nothing that limits our surveillance.</p>
-      <p class="manifesto-p">This site does not offer paranoia. It offers tools. Practical, well-tested, increasingly necessary. <strong>Use what you need. Share what helps.</strong> Privacy is not a problem to solve once — it is a habit to maintain. And the time to build that habit is before the option is removed.</p>
+      <p class="manifesto-p full reveal">Privacy is not the refuge of those with something to hide. It is the condition under which people think freely, speak honestly, organise collectively, and live without fear. When that condition erodes, something irreversible happens to society — not all at once, but incrementally, in the small self-censorships that accumulate into silence.</p>
+      <p class="manifesto-p reveal">Governments are moving to dismantle end-to-end encryption, require identity verification for ordinary online activity, and build the infrastructure of mass surveillance under the banner of safety. <strong>The banner changes. The infrastructure remains.</strong> Iran can cut 80 million people off from the open internet with a single order. That capability was not built overnight — it was assembled quietly, justified incrementally, normalised before anyone noticed the door closing.</p>
+      <p class="manifesto-p reveal">The playbook is now being applied in liberal democracies. The UK proposes mandatory age verification — effectively a digital ID for the entire internet — framed as child protection. Similar legislation moves in the EU and US. Once infrastructure exists to verify identity before access, the question of <em>what</em> it restricts becomes purely political, answered by whoever holds power next. VPN bans are already being discussed as the logical next step.</p>
+      <p class="manifesto-p reveal">The people who need privacy most are not criminals. Ross Ulbricht spent a decade in federal prison. The developers of Tornado Cash — a privacy tool, open-source code, mathematics — were prosecuted for writing software. <strong>Code is speech. Mathematics is not a crime.</strong> When governments jail developers for publishing privacy tools, the message to every engineer is explicit: build nothing that limits our surveillance.</p>
+      <p class="manifesto-p reveal">This site does not offer paranoia. It offers tools. Practical, well-tested, increasingly necessary. <strong>Use what you need. Share what helps.</strong> Privacy is not a problem to solve once — it is a habit to maintain. And the time to build that habit is before the option is removed.</p>
     </div>
   </div>
-</div>
+</section>
 
-<!-- WHO -->
-<div class="who-wrap" id="who">
-  <div class="section-header">
-    <div class="section-num">02</div>
-    <div class="section-title-bar">Who This Is For</div>
-  </div>
+<!-- 02 WHO -->
+<section class="section" id="who" aria-labelledby="who-title">
+  <header class="sec-head">
+    <span class="sec-num">02</span>
+    <h2 class="sec-title" id="who-title">Who This Is For</h2>
+  </header>
   <div class="who-grid">
-    <div class="who-card reveal">
-      <div class="who-bg-num">01</div>
-      <div class="who-label">Press & Research</div>
-      <div class="who-title">Journalists</div>
-      <div class="who-desc">Protecting sources, securing communications, keeping investigations confidential in an era of state surveillance.</div>
-    </div>
-    <div class="who-card reveal">
-      <div class="who-bg-num">02</div>
-      <div class="who-label">Civil Society</div>
-      <div class="who-title">Activists</div>
-      <div class="who-desc">Coordinating safely in environments where assembly and dissent carry real risk of retaliation.</div>
-    </div>
-    <div class="who-card reveal">
-      <div class="who-bg-num">03</div>
-      <div class="who-label">Under Threat</div>
-      <div class="who-title">Survivors</div>
-      <div class="who-desc">Domestic abuse survivors and others who need to exist digitally without being located or tracked.</div>
-    </div>
-    <div class="who-card reveal">
-      <div class="who-bg-num">04</div>
-      <div class="who-label">Professions</div>
-      <div class="who-title">Legal & Medical</div>
-      <div class="who-desc">Maintaining client and patient confidentiality when data breaches and surveillance are routine.</div>
-    </div>
-    <div class="who-card reveal">
-      <div class="who-bg-num">05</div>
-      <div class="who-label">Repressed Regions</div>
-      <div class="who-title">Dissidents</div>
-      <div class="who-desc">Anyone living under a regime that monitors religion, sexuality, ethnicity, or political opinion.</div>
-    </div>
-    <div class="who-card reveal">
-      <div class="who-bg-num">06</div>
-      <div class="who-label">Default</div>
-      <div class="who-title">Everyone</div>
-      <div class="who-desc">You need no reason. Privacy is a right, not a privilege requiring justification to anyone.</div>
-    </div>
+    <article class="who-card reveal">
+      <div class="who-bg-num" aria-hidden="true">01</div>
+      <p class="who-label">Press &amp; Research</p>
+      <h3 class="who-title">Journalists</h3>
+      <p class="who-desc">Protecting sources, securing communications, keeping investigations confidential in an era of state surveillance.</p>
+    </article>
+    <article class="who-card reveal">
+      <div class="who-bg-num" aria-hidden="true">02</div>
+      <p class="who-label">Civil Society</p>
+      <h3 class="who-title">Activists</h3>
+      <p class="who-desc">Coordinating safely in environments where assembly and dissent carry real risk of retaliation.</p>
+    </article>
+    <article class="who-card reveal">
+      <div class="who-bg-num" aria-hidden="true">03</div>
+      <p class="who-label">Under Threat</p>
+      <h3 class="who-title">Survivors</h3>
+      <p class="who-desc">Domestic abuse survivors and others who need to exist digitally without being located or tracked.</p>
+    </article>
+    <article class="who-card reveal">
+      <div class="who-bg-num" aria-hidden="true">04</div>
+      <p class="who-label">Professions</p>
+      <h3 class="who-title">Legal &amp; Medical</h3>
+      <p class="who-desc">Maintaining client and patient confidentiality when data breaches and surveillance are routine.</p>
+    </article>
+    <article class="who-card reveal">
+      <div class="who-bg-num" aria-hidden="true">05</div>
+      <p class="who-label">Repressed Regions</p>
+      <h3 class="who-title">Dissidents</h3>
+      <p class="who-desc">Anyone living under a regime that monitors religion, sexuality, ethnicity, or political opinion.</p>
+    </article>
+    <article class="who-card reveal">
+      <div class="who-bg-num" aria-hidden="true">06</div>
+      <p class="who-label">Default</p>
+      <h3 class="who-title">Everyone</h3>
+      <p class="who-desc">You need no reason. Privacy is a right, not a privilege requiring justification to anyone.</p>
+    </article>
   </div>
-</div>
+</section>
 
-<!-- TOOLS -->
-<div class="tools-wrap" id="tools">
-  <div class="section-header">
-    <div class="section-num">03</div>
-    <div class="section-title-bar">The Toolkit — Curated, Open-Source-First. No Affiliate Links.</div>
-  </div>
+<!-- 03 TOOLS -->
+<section class="section" id="tools" aria-labelledby="tools-title">
+  <header class="sec-head">
+    <span class="sec-num">03</span>
+    <h2 class="sec-title" id="tools-title">The Toolkit <span class="sec-sub">— Curated, Open-Source-First. No Affiliate Links.</span></h2>
+  </header>
 
-  <div class="tool-category open reveal">
-    <div class="tool-cat-header" onclick="toggleCat(this)">
-      <div class="tool-cat-num">A</div>
-      <div class="tool-cat-name">VPN & Network Privacy</div>
-      <div class="tool-cat-meta"><span>5 Tools</span><span class="tool-cat-arrow">▼</span></div>
-    </div>
-    <div class="tool-list">
-      <div class="tool-item">
-        <div class="tool-idx">01</div>
-        <div class="tool-body">
-          <div class="tool-name">Mullvad</div>
-          <div class="tool-desc">No accounts. No logs. Pay anonymously with cash or crypto. Audited repeatedly. Trusted by security professionals worldwide.</div>
-          <a href="https://mullvad.net" target="_blank" rel="noopener" class="tool-url">mullvad.net ↗</a>
+  <!-- A -->
+  <div class="tool-category acc open reveal">
+    <h3 class="acc-h">
+      <button type="button" class="acc-btn cat-btn" id="cat-a-btn" aria-expanded="true" aria-controls="cat-a">
+        <span class="cat-letter">A</span>
+        <span class="cat-name">VPN &amp; Network Privacy</span>
+        <span class="cat-meta">5 Tools</span>
+        <span class="acc-icon" aria-hidden="true"></span>
+      </button>
+    </h3>
+    <div class="acc-panel" id="cat-a">
+      <div class="acc-inner">
+        <div class="tool-list">
+          <article class="tool-item">
+            <span class="tool-idx">01</span>
+            <div class="tool-body">
+              <h4 class="tool-name">Mullvad</h4>
+              <p class="tool-desc">No accounts. No logs. Pay anonymously with cash or crypto. Audited repeatedly. Trusted by security professionals worldwide.</p>
+              <a href="https://mullvad.net" target="_blank" rel="noopener" class="tool-url">mullvad.net ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-paid">Paid</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">02</span>
+            <div class="tool-body">
+              <h4 class="tool-name">Proton VPN</h4>
+              <p class="tool-desc">Swiss-based, open-source, with a usable free tier. Strong no-logs policy independently audited. Founded by CERN scientists.</p>
+              <a href="https://protonvpn.com" target="_blank" rel="noopener" class="tool-url">protonvpn.com ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free tier</span><span class="badge badge-open">Open src</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">03</span>
+            <div class="tool-body">
+              <h4 class="tool-name">NYM VPN</h4>
+              <p class="tool-desc">Built on the NYM mixnet — goes beyond VPNs by obscuring traffic patterns and metadata at the network layer. Designed to resist surveillance-state-level adversaries.</p>
+              <a href="https://nymvpn.com" target="_blank" rel="noopener" class="tool-url">nymvpn.com ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free tier</span><span class="badge badge-open">Open src</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">04</span>
+            <div class="tool-body">
+              <h4 class="tool-name">Sentinel dVPN</h4>
+              <p class="tool-desc">Decentralised VPN network where bandwidth is provided by independent nodes. No central company to subpoena, no single infrastructure to block or seize.</p>
+              <a href="https://sentinel.co" target="_blank" rel="noopener" class="tool-url">sentinel.co ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-crypto">dVPN</span><span class="badge badge-open">Open src</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">05</span>
+            <div class="tool-body">
+              <h4 class="tool-name">Tor Browser</h4>
+              <p class="tool-desc">Routes traffic through multiple encrypted relays. Slower by design, structurally anonymous. The gold standard for high-risk browsing.</p>
+              <a href="https://torproject.org" target="_blank" rel="noopener" class="tool-url">torproject.org ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
+          </article>
         </div>
-        <div class="tool-badges"><span class="badge badge-paid">Paid</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">02</div>
-        <div class="tool-body">
-          <div class="tool-name">Proton VPN</div>
-          <div class="tool-desc">Swiss-based, open-source, with a usable free tier. Strong no-logs policy independently audited. Founded by CERN scientists.</div>
-          <a href="https://protonvpn.com" target="_blank" rel="noopener" class="tool-url">protonvpn.com ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free tier</span><span class="badge badge-open">Open src</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">03</div>
-        <div class="tool-body">
-          <div class="tool-name">NYM VPN</div>
-          <div class="tool-desc">Built on the NYM mixnet — goes beyond VPNs by obscuring traffic patterns and metadata at the network layer. Designed to resist surveillance-state-level adversaries.</div>
-          <a href="https://nymvpn.com" target="_blank" rel="noopener" class="tool-url">nymvpn.com ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free tier</span><span class="badge badge-open">Open src</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">04</div>
-        <div class="tool-body">
-          <div class="tool-name">Sentinel dVPN</div>
-          <div class="tool-desc">Decentralised VPN network where bandwidth is provided by independent nodes. No central company to subpoena, no single infrastructure to block or seize.</div>
-          <a href="https://sentinel.co" target="_blank" rel="noopener" class="tool-url">sentinel.co ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-crypto">dVPN</span><span class="badge badge-open">Open src</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">05</div>
-        <div class="tool-body">
-          <div class="tool-name">Tor Browser</div>
-          <div class="tool-desc">Routes traffic through multiple encrypted relays. Slower by design, structurally anonymous. The gold standard for high-risk browsing.</div>
-          <a href="https://torproject.org" target="_blank" rel="noopener" class="tool-url">torproject.org ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="tool-category reveal">
-    <div class="tool-cat-header" onclick="toggleCat(this)">
-      <div class="tool-cat-num">B</div>
-      <div class="tool-cat-name">Encrypted Messaging & Email</div>
-      <div class="tool-cat-meta"><span>3 Tools</span><span class="tool-cat-arrow">▼</span></div>
-    </div>
-    <div class="tool-list">
-      <div class="tool-item">
-        <div class="tool-idx">01</div>
-        <div class="tool-body">
-          <div class="tool-name">Signal</div>
-          <div class="tool-desc">The standard. End-to-end encrypted by default. Disappearing messages. Open-source protocol. Non-profit organisation.</div>
-          <a href="https://signal.org" target="_blank" rel="noopener" class="tool-url">signal.org ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">02</div>
-        <div class="tool-body">
-          <div class="tool-name">Session</div>
-          <div class="tool-desc">No phone number required. Decentralised network. Suitable when even Signal's metadata could compromise safety.</div>
-          <a href="https://getsession.org" target="_blank" rel="noopener" class="tool-url">getsession.org ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">03</div>
-        <div class="tool-body">
-          <div class="tool-name">Proton Mail</div>
-          <div class="tool-desc">End-to-end encrypted email. Swiss jurisdiction. Zero-knowledge architecture — even Proton cannot read your messages.</div>
-          <a href="https://proton.me" target="_blank" rel="noopener" class="tool-url">proton.me ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free tier</span><span class="badge badge-open">Open src</span></div>
       </div>
     </div>
   </div>
 
-  <div class="tool-category reveal">
-    <div class="tool-cat-header" onclick="toggleCat(this)">
-      <div class="tool-cat-num">C</div>
-      <div class="tool-cat-name">Privacy-Preserving Finance</div>
-      <div class="tool-cat-meta"><span>5 Tools</span><span class="tool-cat-arrow">▼</span></div>
-    </div>
-    <div class="tool-list">
-      <div class="tool-item">
-        <div class="tool-idx">01</div>
-        <div class="tool-body">
-          <div class="tool-name">Monero (XMR)</div>
-          <div class="tool-desc">The only major cryptocurrency with privacy as the default. Transactions are unlinkable and untraceable by design, not optional setting.</div>
-          <a href="https://getmonero.org" target="_blank" rel="noopener" class="tool-url">getmonero.org ↗</a>
+  <!-- B -->
+  <div class="tool-category acc reveal">
+    <h3 class="acc-h">
+      <button type="button" class="acc-btn cat-btn" id="cat-b-btn" aria-expanded="false" aria-controls="cat-b">
+        <span class="cat-letter">B</span>
+        <span class="cat-name">Encrypted Messaging &amp; Email</span>
+        <span class="cat-meta">3 Tools</span>
+        <span class="acc-icon" aria-hidden="true"></span>
+      </button>
+    </h3>
+    <div class="acc-panel" id="cat-b">
+      <div class="acc-inner">
+        <div class="tool-list">
+          <article class="tool-item">
+            <span class="tool-idx">01</span>
+            <div class="tool-body">
+              <h4 class="tool-name">Signal</h4>
+              <p class="tool-desc">The standard. End-to-end encrypted by default. Disappearing messages. Open-source protocol. Non-profit organisation.</p>
+              <a href="https://signal.org" target="_blank" rel="noopener" class="tool-url">signal.org ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">02</span>
+            <div class="tool-body">
+              <h4 class="tool-name">Session</h4>
+              <p class="tool-desc">No phone number required. Decentralised network. Suitable when even Signal's metadata could compromise safety.</p>
+              <a href="https://getsession.org" target="_blank" rel="noopener" class="tool-url">getsession.org ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">03</span>
+            <div class="tool-body">
+              <h4 class="tool-name">Proton Mail</h4>
+              <p class="tool-desc">End-to-end encrypted email. Swiss jurisdiction. Zero-knowledge architecture — even Proton cannot read your messages.</p>
+              <a href="https://proton.me" target="_blank" rel="noopener" class="tool-url">proton.me ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free tier</span><span class="badge badge-open">Open src</span></div>
+          </article>
         </div>
-        <div class="tool-badges"><span class="badge badge-crypto">Crypto</span><span class="badge badge-open">Open src</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">02</div>
-        <div class="tool-body">
-          <div class="tool-name">Zcash (ZEC)</div>
-          <div class="tool-desc">Privacy-focused cryptocurrency using zk-SNARKs — cryptographic proofs that validate transactions without revealing sender, recipient, or amount. Shielded transactions are mathematically private.</div>
-          <a href="https://z.cash" target="_blank" rel="noopener" class="tool-url">z.cash ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-crypto">Crypto</span><span class="badge badge-open">Open src</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">03</div>
-        <div class="tool-body">
-          <div class="tool-name">Bisq</div>
-          <div class="tool-desc">Decentralised, peer-to-peer Bitcoin exchange. No KYC. No company. No single point of failure or seizure.</div>
-          <a href="https://bisq.network" target="_blank" rel="noopener" class="tool-url">bisq.network ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-crypto">Crypto</span><span class="badge badge-open">Open src</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">04</div>
-        <div class="tool-body">
-          <div class="tool-name">Cake Wallet</div>
-          <div class="tool-desc">Open-source mobile wallet with native Monero and Zcash support and built-in exchange. No accounts required.</div>
-          <a href="https://cakewallet.com" target="_blank" rel="noopener" class="tool-url">cakewallet.com ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">05</div>
-        <div class="tool-body">
-          <div class="tool-name">Unstoppable Wallet</div>
-          <div class="tool-desc">Non-custodial, open-source multi-chain wallet. Your keys, your coins. Supports Monero, Zcash, Bitcoin, and dozens of others. No registration, no data collection.</div>
-          <a href="https://unstoppable.money" target="_blank" rel="noopener" class="tool-url">unstoppable.money ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
       </div>
     </div>
   </div>
 
-  <div class="tool-category reveal">
-    <div class="tool-cat-header" onclick="toggleCat(this)">
-      <div class="tool-cat-num">D</div>
-      <div class="tool-cat-name">Browser & Search</div>
-      <div class="tool-cat-meta"><span>6 Tools</span><span class="tool-cat-arrow">▼</span></div>
-    </div>
-    <div class="tool-list">
-      <div class="tool-item">
-        <div class="tool-idx">01</div>
-        <div class="tool-body">
-          <div class="tool-name">Mullvad Browser</div>
-          <div class="tool-desc">Built with the Tor Project to minimise fingerprinting. Strips out identifiers that make your browser unique — designed to make you look like everyone else, with or without a VPN.</div>
-          <a href="https://mullvad.net/browser" target="_blank" rel="noopener" class="tool-url">mullvad.net/browser ↗</a>
+  <!-- C -->
+  <div class="tool-category acc reveal">
+    <h3 class="acc-h">
+      <button type="button" class="acc-btn cat-btn" id="cat-c-btn" aria-expanded="false" aria-controls="cat-c">
+        <span class="cat-letter">C</span>
+        <span class="cat-name">Privacy-Preserving Finance</span>
+        <span class="cat-meta">5 Tools</span>
+        <span class="acc-icon" aria-hidden="true"></span>
+      </button>
+    </h3>
+    <div class="acc-panel" id="cat-c">
+      <div class="acc-inner">
+        <div class="tool-list">
+          <article class="tool-item">
+            <span class="tool-idx">01</span>
+            <div class="tool-body">
+              <h4 class="tool-name">Monero (XMR)</h4>
+              <p class="tool-desc">The only major cryptocurrency with privacy as the default. Transactions are unlinkable and untraceable by design, not optional setting.</p>
+              <a href="https://getmonero.org" target="_blank" rel="noopener" class="tool-url">getmonero.org ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-crypto">Crypto</span><span class="badge badge-open">Open src</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">02</span>
+            <div class="tool-body">
+              <h4 class="tool-name">Zcash (ZEC)</h4>
+              <p class="tool-desc">Privacy-focused cryptocurrency using zk-SNARKs — cryptographic proofs that validate transactions without revealing sender, recipient, or amount. Shielded transactions are mathematically private.</p>
+              <a href="https://z.cash" target="_blank" rel="noopener" class="tool-url">z.cash ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-crypto">Crypto</span><span class="badge badge-open">Open src</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">03</span>
+            <div class="tool-body">
+              <h4 class="tool-name">Bisq</h4>
+              <p class="tool-desc">Decentralised, peer-to-peer Bitcoin exchange. No KYC. No company. No single point of failure or seizure.</p>
+              <a href="https://bisq.network" target="_blank" rel="noopener" class="tool-url">bisq.network ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-crypto">Crypto</span><span class="badge badge-open">Open src</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">04</span>
+            <div class="tool-body">
+              <h4 class="tool-name">Cake Wallet</h4>
+              <p class="tool-desc">Open-source mobile wallet with native Monero and Zcash support and built-in exchange. No accounts required.</p>
+              <a href="https://cakewallet.com" target="_blank" rel="noopener" class="tool-url">cakewallet.com ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">05</span>
+            <div class="tool-body">
+              <h4 class="tool-name">Unstoppable Wallet</h4>
+              <p class="tool-desc">Non-custodial, open-source multi-chain wallet. Your keys, your coins. Supports Monero, Zcash, Bitcoin, and dozens of others. No registration, no data collection.</p>
+              <a href="https://unstoppable.money" target="_blank" rel="noopener" class="tool-url">unstoppable.money ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
+          </article>
         </div>
-        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">02</div>
-        <div class="tool-body">
-          <div class="tool-name">LibreWolf</div>
-          <div class="tool-desc">A hardened Firefox fork with privacy settings pre-configured to sane defaults. No telemetry, no sponsored content, uBlock Origin included. For users who want Firefox done right, out of the box.</div>
-          <a href="https://librewolf.net" target="_blank" rel="noopener" class="tool-url">librewolf.net ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">03</div>
-        <div class="tool-body">
-          <div class="tool-name">Firefox + uBlock Origin</div>
-          <div class="tool-desc">The most practical privacy setup for everyday use. Open-source, fully customisable, compatible with the best content blockers.</div>
-          <a href="https://firefox.com" target="_blank" rel="noopener" class="tool-url">firefox.com ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">04</div>
-        <div class="tool-body">
-          <div class="tool-name">Brave</div>
-          <div class="tool-desc">Chromium-based with aggressive tracking protection built in. Best choice for migrating from Chrome.</div>
-          <a href="https://brave.com" target="_blank" rel="noopener" class="tool-url">brave.com ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">05</div>
-        <div class="tool-body">
-          <div class="tool-name">SearXNG</div>
-          <div class="tool-desc">Open-source metasearch engine. No tracking, no profiles. Queries multiple engines without identifying you to any of them.</div>
-          <a href="https://searxng.org" target="_blank" rel="noopener" class="tool-url">searxng.org ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">06</div>
-        <div class="tool-body">
-          <div class="tool-name">DuckDuckGo</div>
-          <div class="tool-desc">The accessible entry point. No search history. No user profiles. Better than Google by every measurable privacy metric.</div>
-          <a href="https://duckduckgo.com" target="_blank" rel="noopener" class="tool-url">duckduckgo.com ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free</span></div>
       </div>
     </div>
   </div>
 
-  <div class="tool-category reveal">
-    <div class="tool-cat-header" onclick="toggleCat(this)">
-      <div class="tool-cat-num">E</div>
-      <div class="tool-cat-name">Operating Systems</div>
-      <div class="tool-cat-meta"><span>3 Tools</span><span class="tool-cat-arrow">▼</span></div>
-    </div>
-    <div class="tool-list">
-      <div class="tool-item">
-        <div class="tool-idx">01</div>
-        <div class="tool-body">
-          <div class="tool-name">Tails OS</div>
-          <div class="tool-desc">Amnesic live OS. Runs from USB. Leaves no trace on the host machine. Standard issue for journalists in conflict zones.</div>
-          <a href="https://tails.boum.org" target="_blank" rel="noopener" class="tool-url">tails.boum.org ↗</a>
+  <!-- D -->
+  <div class="tool-category acc reveal">
+    <h3 class="acc-h">
+      <button type="button" class="acc-btn cat-btn" id="cat-d-btn" aria-expanded="false" aria-controls="cat-d">
+        <span class="cat-letter">D</span>
+        <span class="cat-name">Browser &amp; Search</span>
+        <span class="cat-meta">6 Tools</span>
+        <span class="acc-icon" aria-hidden="true"></span>
+      </button>
+    </h3>
+    <div class="acc-panel" id="cat-d">
+      <div class="acc-inner">
+        <div class="tool-list">
+          <article class="tool-item">
+            <span class="tool-idx">01</span>
+            <div class="tool-body">
+              <h4 class="tool-name">Mullvad Browser</h4>
+              <p class="tool-desc">Built with the Tor Project to minimise fingerprinting. Strips out identifiers that make your browser unique — designed to make you look like everyone else, with or without a VPN.</p>
+              <a href="https://mullvad.net/browser" target="_blank" rel="noopener" class="tool-url">mullvad.net/browser ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">02</span>
+            <div class="tool-body">
+              <h4 class="tool-name">LibreWolf</h4>
+              <p class="tool-desc">A hardened Firefox fork with privacy settings pre-configured to sane defaults. No telemetry, no sponsored content, uBlock Origin included. For users who want Firefox done right, out of the box.</p>
+              <a href="https://librewolf.net" target="_blank" rel="noopener" class="tool-url">librewolf.net ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">03</span>
+            <div class="tool-body">
+              <h4 class="tool-name">Firefox + uBlock Origin</h4>
+              <p class="tool-desc">The most practical privacy setup for everyday use. Open-source, fully customisable, compatible with the best content blockers.</p>
+              <a href="https://firefox.com" target="_blank" rel="noopener" class="tool-url">firefox.com ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">04</span>
+            <div class="tool-body">
+              <h4 class="tool-name">Brave</h4>
+              <p class="tool-desc">Chromium-based with aggressive tracking protection built in. Best choice for migrating from Chrome.</p>
+              <a href="https://brave.com" target="_blank" rel="noopener" class="tool-url">brave.com ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">05</span>
+            <div class="tool-body">
+              <h4 class="tool-name">SearXNG</h4>
+              <p class="tool-desc">Open-source metasearch engine. No tracking, no profiles. Queries multiple engines without identifying you to any of them.</p>
+              <a href="https://searxng.org" target="_blank" rel="noopener" class="tool-url">searxng.org ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">06</span>
+            <div class="tool-body">
+              <h4 class="tool-name">DuckDuckGo</h4>
+              <p class="tool-desc">The accessible entry point. No search history. No user profiles. Better than Google by every measurable privacy metric.</p>
+              <a href="https://duckduckgo.com" target="_blank" rel="noopener" class="tool-url">duckduckgo.com ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free</span></div>
+          </article>
         </div>
-        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">02</div>
-        <div class="tool-body">
-          <div class="tool-name">Qubes OS</div>
-          <div class="tool-desc">Security through compartmentalisation. Each application runs in an isolated virtual machine. The serious user's desktop of choice.</div>
-          <a href="https://qubes-os.org" target="_blank" rel="noopener" class="tool-url">qubes-os.org ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">03</div>
-        <div class="tool-body">
-          <div class="tool-name">GrapheneOS</div>
-          <div class="tool-desc">Security-hardened Android for Pixel devices. Sandboxed Google Play. The most private smartphone OS available to consumers.</div>
-          <a href="https://grapheneos.org" target="_blank" rel="noopener" class="tool-url">grapheneos.org ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
-      </div>
-    </div>
-  <div class="tool-category reveal">
-    <div class="tool-cat-header" onclick="toggleCat(this)">
-      <div class="tool-cat-num">F</div>
-      <div class="tool-cat-name">Markets & No-KYC Directories</div>
-      <div class="tool-cat-meta"><span>2 Resources</span><span class="tool-cat-arrow">▼</span></div>
-    </div>
-    <div class="tool-list">
-      <div class="tool-item">
-        <div class="tool-idx">01</div>
-        <div class="tool-body">
-          <div class="tool-name">Monerica</div>
-          <div class="tool-desc">A curated directory of businesses, services, and merchants that accept Monero. From VPS hosting to physical goods — a map of the privacy economy. If you want to live on XMR, start here.</div>
-          <a href="https://monerica.com" target="_blank" rel="noopener" class="tool-url">monerica.com ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-crypto">XMR</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">02</div>
-        <div class="tool-body">
-          <div class="tool-name">KYCNot.me</div>
-          <div class="tool-desc">A directory of exchanges, services, and platforms that do not require Know Your Customer identity verification. Filter by asset, category, and trust level. Find where to trade without handing over your passport.</div>
-          <a href="https://kycnot.me" target="_blank" rel="noopener" class="tool-url">kycnot.me ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-crypto">No KYC</span></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-  <div class="tool-category reveal">
-    <div class="tool-cat-header" onclick="toggleCat(this)">
-      <div class="tool-cat-num">G</div>
-      <div class="tool-cat-name">Privacy News Sources</div>
-      <div class="tool-cat-meta"><span>4 Sources</span><span class="tool-cat-arrow">▼</span></div>
-    </div>
-    <div class="tool-list">
-      <div class="tool-item">
-        <div class="tool-idx">01</div>
-        <div class="tool-body">
-          <div class="tool-name">EFF Deeplinks</div>
-          <div class="tool-desc">The Electronic Frontier Foundation's blog covering digital rights, surveillance, legislation, and court cases. The most authoritative voice in the field since 1990.</div>
-          <a href="https://eff.org/deeplinks" target="_blank" rel="noopener" class="tool-url">eff.org/deeplinks ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">02</div>
-        <div class="tool-body">
-          <div class="tool-name">RestorePrivacy</div>
-          <div class="tool-desc">Practical, independent reviews of privacy tools alongside news on legislation, data breaches, and surveillance. Strong on VPN and browser analysis.</div>
-          <a href="https://restoreprivacy.com" target="_blank" rel="noopener" class="tool-url">restoreprivacy.com ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">03</div>
-        <div class="tool-body">
-          <div class="tool-name">Techdirt</div>
-          <div class="tool-desc">Long-form analysis of policy, tech law, and civil liberties. Consistently ahead of mainstream coverage on censorship, encryption, and government overreach.</div>
-          <a href="https://techdirt.com" target="_blank" rel="noopener" class="tool-url">techdirt.com ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free</span></div>
-      </div>
-      <div class="tool-item">
-        <div class="tool-idx">04</div>
-        <div class="tool-body">
-          <div class="tool-name">MyPrivacy Blog</div>
-          <div class="tool-desc">Accessible, practical privacy guidance covering digital identity, OSINT, data breaches, and personal security. Good entry point for those new to the topic.</div>
-          <a href="https://www.myprivacy.blog" target="_blank" rel="noopener" class="tool-url">myprivacy.blog ↗</a>
-        </div>
-        <div class="tool-badges"><span class="badge badge-free">Free</span></div>
       </div>
     </div>
   </div>
-</div>
 
-<!-- FAQ -->
-<div class="faq-wrap" id="faq">
-  <div class="section-header">
-    <div class="section-num">04</div>
-    <div class="section-title-bar">Frequently Asked Questions</div>
-  </div>
-
-  <div class="faq-item reveal">
-    <div class="faq-q" onclick="toggleFaq(this)">
-      <span>Why do we need privacy?</span>
-      <span class="faq-arrow">▼</span>
-    </div>
-    <div class="faq-a">
-      <p>Privacy is not a feature of a free society — it is a precondition of one. Without the ability to think, communicate, and organise privately, there is no free press, no political opposition, no religious freedom, no space for dissent. Every authoritarian government in history has understood this, which is why surveillance is always one of its first tools.</p>
-      <p>On a personal level, privacy means you control your own narrative. It means an employer cannot see your medical history, an abuser cannot track your location, and a government cannot know which books you read or who you vote for. The erosion of privacy is not an abstract threat — it is the concrete narrowing of the space in which you live as a free person.</p>
-    </div>
-  </div>
-
-  <div class="faq-item reveal">
-    <div class="faq-q" onclick="toggleFaq(this)">
-      <span>Wouldn't privacy tools be used by criminals?</span>
-      <span class="faq-arrow">▼</span>
-    </div>
-    <div class="faq-a">
-      <p>Yes — and so would cars, phones, cash, and the postal service. Every general-purpose technology can be misused. The question is never whether a tool <em>can</em> enable harm, but whether the harm it enables outweighs the good it provides to the overwhelming majority who use it legitimately.</p>
-      <p>Privacy tools are used daily by journalists protecting sources, doctors safeguarding patient data, domestic abuse survivors hiding from abusers, activists in authoritarian states, lawyers maintaining client confidentiality, and billions of ordinary people who simply want to browse the internet without being profiled. Dismantling privacy infrastructure to catch criminals is like banning locks because burglars can also pick them. It leaves everyone else defenceless.</p>
-      <p>Criminals with sufficient motivation and resources will always find workarounds. The only lasting effect of weakening privacy tools is to leave law-abiding people exposed.</p>
-    </div>
-  </div>
-
-  <div class="faq-item reveal">
-    <div class="faq-q" onclick="toggleFaq(this)">
-      <span>I'm doing nothing wrong — so I have nothing to worry about.</span>
-      <span class="faq-arrow">▼</span>
-    </div>
-    <div class="faq-a">
-      <p>This argument sounds reasonable and is almost entirely wrong. Three reasons:</p>
-      <p><strong>First, what counts as "wrong" changes.</strong> Homosexuality was illegal in most of the world within living memory. Political dissent is criminalised in dozens of countries today. Helping a woman obtain an abortion is a criminal offence in several US states. The definition of wrongdoing shifts constantly — and surveillance infrastructure built under one government is inherited by the next.</p>
-      <p><strong>Second, you are already being judged by data you don't control.</strong> Insurance premiums, loan approvals, job applications, and border crossings are all increasingly decided by algorithmic analysis of data you didn't know was being collected. "Nothing to hide" doesn't protect you from being misclassified, flagged, or discriminated against based on inferred attributes.</p>
-      <p><strong>Third, privacy is not only about you.</strong> When you communicate with others, you make privacy decisions on their behalf. Journalists, activists, and people in dangerous situations depend on their contacts maintaining operational security. Your indifference to privacy can cost someone else dearly.</p>
-      <p>As Edward Snowden put it: arguing that you have nothing to hide because you have nothing to fear is like saying you have nothing to say so you don't need freedom of speech.</p>
-    </div>
-  </div>
-
-  <div class="faq-item reveal">
-    <div class="faq-q" onclick="toggleFaq(this)">
-      <span>Doesn't age verification protect children online?</span>
-      <span class="faq-arrow">▼</span>
-    </div>
-    <div class="faq-a">
-      <p>This is the most persuasive framing available for mandatory identity verification — and it deserves a serious answer, because the concern about children is genuine. But the proposed solution has four deep problems:</p>
-      <p><strong>It doesn't work.</strong> Age verification systems are bypassed trivially. Roblox's AI-powered face-scan system was defeated within days. Discord's verification was circumvented with freely available browser tools. A determined teenager faces a fifteen-minute inconvenience, while everyone else loses their anonymity permanently. <a href="https://www.wired.com/story/robloxs-ai-powered-age-verification-is-a-complete-mess/" target="_blank" rel="noopener">Wired ↗</a> <a href="https://www.pcgamer.com/hardware/someone-has-already-made-a-free-in-browser-3d-model-to-bypass-discord-age-verification-that-works-on-any-potato-computer/" target="_blank" rel="noopener">PC Gamer ↗</a></p>
-      <p><strong>It creates catastrophic security risks.</strong> Any system that verifies identity at scale becomes a database of who is online, when, and what they access. These databases are breached — it is not a question of if but when. A breach at a major identity verification provider in early 2026 exposed millions of users' personal data. <a href="https://fortune.com/2026/02/24/discord-peter-thiel-backed-persona-identity-verification-breach/" target="_blank" rel="noopener">Fortune ↗</a> <a href="https://www.newamerica.org/oti/reports/age-verification-the-complicated-effort-to-protect-youth-online/challenges-with-age-verification/" target="_blank" rel="noopener">New America ↗</a></p>
-      <p><strong>It is inaccurate in both directions.</strong> Biometric age estimation misclassifies adults as minors and minors as adults at significant rates, as trials for Australia's under-16 social media ban demonstrated. Adults lose access to legal content; the systems they were designed to protect children from remain porous. <a href="https://www.theguardian.com/news/2025/sep/19/how-accurate-are-age-checks-for-australias-under-16s-social-media-ban-what-trial-data-reveals" target="_blank" rel="noopener">The Guardian ↗</a></p>
-      <p><strong>It pushes children somewhere worse.</strong> When mainstream platforms become inaccessible, young people don't stop going online — they migrate to less visible spaces with fewer rules, less moderation, and no accountability. The platforms most likely to harm children are exactly the ones least likely to implement compliant age verification. Locking the front door of the internet does not protect anyone; it redirects them to the back alleys.</p>
-      <p>Child safety is a real goal. Mandatory internet-wide identity verification is not the tool — it is the pretext. The infrastructure it creates survives long after the stated justification is forgotten.</p>
+  <!-- E -->
+  <div class="tool-category acc reveal">
+    <h3 class="acc-h">
+      <button type="button" class="acc-btn cat-btn" id="cat-e-btn" aria-expanded="false" aria-controls="cat-e">
+        <span class="cat-letter">E</span>
+        <span class="cat-name">Operating Systems</span>
+        <span class="cat-meta">3 Tools</span>
+        <span class="acc-icon" aria-hidden="true"></span>
+      </button>
+    </h3>
+    <div class="acc-panel" id="cat-e">
+      <div class="acc-inner">
+        <div class="tool-list">
+          <article class="tool-item">
+            <span class="tool-idx">01</span>
+            <div class="tool-body">
+              <h4 class="tool-name">Tails OS</h4>
+              <p class="tool-desc">Amnesic live OS. Runs from USB. Leaves no trace on the host machine. Standard issue for journalists in conflict zones.</p>
+              <a href="https://tails.boum.org" target="_blank" rel="noopener" class="tool-url">tails.boum.org ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">02</span>
+            <div class="tool-body">
+              <h4 class="tool-name">Qubes OS</h4>
+              <p class="tool-desc">Security through compartmentalisation. Each application runs in an isolated virtual machine. The serious user's desktop of choice.</p>
+              <a href="https://qubes-os.org" target="_blank" rel="noopener" class="tool-url">qubes-os.org ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">03</span>
+            <div class="tool-body">
+              <h4 class="tool-name">GrapheneOS</h4>
+              <p class="tool-desc">Security-hardened Android for Pixel devices. Sandboxed Google Play. The most private smartphone OS available to consumers.</p>
+              <a href="https://grapheneos.org" target="_blank" rel="noopener" class="tool-url">grapheneos.org ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
+          </article>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="faq-item reveal">
-    <div class="faq-q" onclick="toggleFaq(this)">
-      <span>If encryption is banned, wouldn't that make us safer from terrorism?</span>
-      <span class="faq-arrow">▼</span>
-    </div>
-    <div class="faq-a">
-      <p>This is the "going dark" argument, and law enforcement agencies have deployed it persistently for thirty years. It is also, on examination, almost entirely wrong.</p>
-      <p><strong>Weakening encryption doesn't weaken it only for terrorists.</strong> Encryption is mathematics. You cannot create a backdoor that only the good guys can use — a vulnerability by definition can be exploited by anyone who finds it. Every security researcher, cryptographer, and intelligence agency that has examined this proposal has reached the same conclusion: there is no such thing as a secure backdoor. When the FBI pushed Apple for a key to the San Bernardino iPhone, the consensus from the cryptography community was unanimous.</p>
-      <p><strong>Terrorists adapt; civilians don't.</strong> Determined adversaries — state-sponsored groups, organised criminals, serious terrorist networks — have the resources and motivation to use non-backdoored encryption, develop their own tools, or communicate through jurisdictions where backdoors don't apply. The practical effect of encryption bans is to leave ordinary citizens, businesses, hospitals, banks, and critical infrastructure exposed while sophisticated bad actors route around the restriction within days.</p>
-      <p><strong>The intelligence failures that precede major attacks are almost never about encryption.</strong> Post-attack investigations routinely reveal that agencies had prior information they failed to act on, not that communications were unreadable. The problem is analytical capacity and inter-agency coordination, not the existence of encryption. Sacrificing the security of billions of people to solve a problem that isn't actually encryption is a very poor trade.</p>
-      <p>Strong encryption is what keeps your banking, your medical records, your messages, and critical national infrastructure secure. Banning it to catch terrorists would be like banning locks to catch burglars — and finding that the burglars simply brought bolt cutters.</p>
-    </div>
-  </div>
-
-  <div class="faq-item reveal">
-    <div class="faq-q" onclick="toggleFaq(this)">
-      <span>Are these tools legal?</span>
-      <span class="faq-arrow">▼</span>
-    </div>
-    <div class="faq-a">
-      <p>In most democratic countries: yes, unambiguously. Using a VPN, running Tor, encrypting your messages, and transacting in privacy-focused cryptocurrency are all legal activities in the European Union, the United States, the United Kingdom, Canada, Australia, and the vast majority of the world's democracies. Signal, ProtonMail, and Firefox are consumer products used by hundreds of millions of people daily.</p>
-      <p>There are exceptions worth knowing about. Russia formally restricted VPN usage in 2017 and has tightened controls since. China operates the Great Firewall and technically prohibits unauthorised VPN use, though enforcement is uneven. Iran, North Korea, Belarus, and a handful of other authoritarian states restrict or ban privacy tools outright.</p>
-      <p>Note what this list tells you. The countries that ban privacy tools are also the countries with the worst human rights records, the most imprisoned journalists, and the most surveilled populations. The correlation is not coincidental — it is causal. <strong>A government that bans privacy tools is a government that fears what its citizens might say in private.</strong> The legality of these tools in your country is itself a data point about the character of your government.</p>
-      <p>If you are in a country where these tools are restricted: the tools still work, and many people in those countries use them anyway. That is precisely what this site is for.</p>
-    </div>
-  </div>
-
-  <div class="faq-item reveal">
-    <div class="faq-q" onclick="toggleFaq(this)">
-      <span>Where do I start? This feels overwhelming.</span>
-      <span class="faq-arrow">▼</span>
-    </div>
-    <div class="faq-a">
-      <p>It is less overwhelming than it looks. You do not need to do everything at once, and partial privacy is still genuinely valuable. Think of it as four steps, each one meaningful on its own:</p>
-      <p><strong>Step 1 — Browser.</strong> Switch to Firefox with uBlock Origin, LibreWolf, or Brave. This is a five-minute change that immediately stops the majority of third-party tracking, ad networks, and data collection that happens every time you open a webpage. If you do nothing else, do this.</p>
-      <p><strong>Step 2 — Search.</strong> Replace Google with DuckDuckGo or SearXNG. Google's core business model is building a profile of your interests, health concerns, political views, and personal relationships from your search history. DuckDuckGo keeps none of it. The search results are good enough for almost everything.</p>
-      <p><strong>Step 3 — Messaging.</strong> Install Signal and start using it with the people you communicate with most. One conversation moved to Signal is one conversation that can no longer be subpoenaed, sold, or hacked from a corporate server. You don't need to convince everyone — even a few key relationships matter.</p>
-      <p><strong>Step 4 — VPN.</strong> Add Mullvad or Proton VPN for situations where your network itself is untrustworthy: public wifi, your ISP selling your browsing history, or accessing content across borders. A VPN is not a silver bullet, but it meaningfully raises the cost of casual surveillance.</p>
-      <p>Those four steps cover the vast majority of everyday exposure for most people. Everything else in the toolkit — Monero, Tails OS, Qubes — exists for specific threat models. Start with step one today.</p>
+  <!-- F -->
+  <div class="tool-category acc reveal">
+    <h3 class="acc-h">
+      <button type="button" class="acc-btn cat-btn" id="cat-f-btn" aria-expanded="false" aria-controls="cat-f">
+        <span class="cat-letter">F</span>
+        <span class="cat-name">Markets &amp; No-KYC Directories</span>
+        <span class="cat-meta">2 Resources</span>
+        <span class="acc-icon" aria-hidden="true"></span>
+      </button>
+    </h3>
+    <div class="acc-panel" id="cat-f">
+      <div class="acc-inner">
+        <div class="tool-list">
+          <article class="tool-item">
+            <span class="tool-idx">01</span>
+            <div class="tool-body">
+              <h4 class="tool-name">Monerica</h4>
+              <p class="tool-desc">A curated directory of businesses, services, and merchants that accept Monero. From VPS hosting to physical goods — a map of the privacy economy. If you want to live on XMR, start here.</p>
+              <a href="https://monerica.com" target="_blank" rel="noopener" class="tool-url">monerica.com ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-crypto">XMR</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">02</span>
+            <div class="tool-body">
+              <h4 class="tool-name">KYCNot.me</h4>
+              <p class="tool-desc">A directory of exchanges, services, and platforms that do not require Know Your Customer identity verification. Filter by asset, category, and trust level. Find where to trade without handing over your passport.</p>
+              <a href="https://kycnot.me" target="_blank" rel="noopener" class="tool-url">kycnot.me ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-crypto">No KYC</span></div>
+          </article>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="faq-item reveal">
-    <div class="faq-q" onclick="toggleFaq(this)">
-      <span>Isn't this already a lost cause? Big Tech knows everything anyway.</span>
-      <span class="faq-arrow">▼</span>
-    </div>
-    <div class="faq-a">
-      <p>This is the most understandable objection and the most important one to push back on. Defeatism is the most effective tool surveillance has — it requires no coercion, just the widespread belief that resistance is futile.</p>
-      <p><strong>Partial privacy is real privacy.</strong> The goal is not to become invisible — it is to raise the cost of surveillance. Mass surveillance works because it is cheap: harvesting data from billions of people at essentially zero marginal cost per person. Every technical barrier you introduce — an encrypted message, a VPN connection, a browser that blocks trackers — increases the cost of surveilling you specifically. When enough people do this, mass surveillance becomes mass expensive surveillance, which is qualitatively different.</p>
-      <p><strong>Data minimisation matters even when it's incomplete.</strong> A company that doesn't have your search history can't sell it, leak it, or hand it to a government. A message encrypted end-to-end can't be read in a data breach. A transaction in Monero can't be frozen by a financial institution. Each tool you use removes one category of exposure, permanently, regardless of what other data exists about you elsewhere.</p>
-      <p><strong>The landscape is not static.</strong> Privacy tools are getting better, faster, and easier to use. Regulatory pressure is increasing. Public awareness is growing. The argument that "it's too late" was made in 2013 after Snowden, in 2018 after Cambridge Analytica, and will be made again after the next scandal. It has never been true. The people building Signal, Tor, Monero, and the rest are not losing — they are winning incrementally, on technical grounds, against adversaries with vastly more resources.</p>
-      <p>You cannot opt out of every system. You can make yourself significantly harder to surveil than the average person, protect your most sensitive communications, and support the infrastructure that makes privacy possible for everyone. That is not a lost cause. It is the only cause worth having.</p>
+  <!-- G -->
+  <div class="tool-category acc reveal">
+    <h3 class="acc-h">
+      <button type="button" class="acc-btn cat-btn" id="cat-g-btn" aria-expanded="false" aria-controls="cat-g">
+        <span class="cat-letter">G</span>
+        <span class="cat-name">Privacy News Sources</span>
+        <span class="cat-meta">4 Sources</span>
+        <span class="acc-icon" aria-hidden="true"></span>
+      </button>
+    </h3>
+    <div class="acc-panel" id="cat-g">
+      <div class="acc-inner">
+        <div class="tool-list">
+          <article class="tool-item">
+            <span class="tool-idx">01</span>
+            <div class="tool-body">
+              <h4 class="tool-name">EFF Deeplinks</h4>
+              <p class="tool-desc">The Electronic Frontier Foundation's blog covering digital rights, surveillance, legislation, and court cases. The most authoritative voice in the field since 1990.</p>
+              <a href="https://eff.org/deeplinks" target="_blank" rel="noopener" class="tool-url">eff.org/deeplinks ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">02</span>
+            <div class="tool-body">
+              <h4 class="tool-name">RestorePrivacy</h4>
+              <p class="tool-desc">Practical, independent reviews of privacy tools alongside news on legislation, data breaches, and surveillance. Strong on VPN and browser analysis.</p>
+              <a href="https://restoreprivacy.com" target="_blank" rel="noopener" class="tool-url">restoreprivacy.com ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">03</span>
+            <div class="tool-body">
+              <h4 class="tool-name">Techdirt</h4>
+              <p class="tool-desc">Long-form analysis of policy, tech law, and civil liberties. Consistently ahead of mainstream coverage on censorship, encryption, and government overreach.</p>
+              <a href="https://techdirt.com" target="_blank" rel="noopener" class="tool-url">techdirt.com ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free</span></div>
+          </article>
+          <article class="tool-item">
+            <span class="tool-idx">04</span>
+            <div class="tool-body">
+              <h4 class="tool-name">MyPrivacy Blog</h4>
+              <p class="tool-desc">Accessible, practical privacy guidance covering digital identity, OSINT, data breaches, and personal security. Good entry point for those new to the topic.</p>
+              <a href="https://www.myprivacy.blog" target="_blank" rel="noopener" class="tool-url">myprivacy.blog ↗</a>
+            </div>
+            <div class="tool-badges"><span class="badge badge-free">Free</span></div>
+          </article>
+        </div>
+      </div>
     </div>
   </div>
-</div>
+</section>
+
+<!-- 04 FAQ -->
+<section class="section" id="faq" aria-labelledby="faq-title">
+  <header class="sec-head">
+    <span class="sec-num">04</span>
+    <h2 class="sec-title" id="faq-title">Frequently Asked Questions</h2>
+  </header>
+
+  <div class="faq-list">
+
+  <div class="faq-item acc reveal">
+    <h3 class="acc-h">
+      <button type="button" class="acc-btn faq-btn" aria-expanded="false" aria-controls="faq-1">
+        <span class="faq-q">Why do we need privacy?</span>
+        <span class="acc-icon" aria-hidden="true"></span>
+      </button>
+    </h3>
+    <div class="acc-panel" id="faq-1">
+      <div class="acc-inner"><div class="faq-a-body">
+        <p>Privacy is not a feature of a free society — it is a precondition of one. Without the ability to think, communicate, and organise privately, there is no free press, no political opposition, no religious freedom, no space for dissent. Every authoritarian government in history has understood this, which is why surveillance is always one of its first tools.</p>
+        <p>On a personal level, privacy means you control your own narrative. It means an employer cannot see your medical history, an abuser cannot track your location, and a government cannot know which books you read or who you vote for. The erosion of privacy is not an abstract threat — it is the concrete narrowing of the space in which you live as a free person.</p>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="faq-item acc reveal">
+    <h3 class="acc-h">
+      <button type="button" class="acc-btn faq-btn" aria-expanded="false" aria-controls="faq-2">
+        <span class="faq-q">Wouldn't privacy tools be used by criminals?</span>
+        <span class="acc-icon" aria-hidden="true"></span>
+      </button>
+    </h3>
+    <div class="acc-panel" id="faq-2">
+      <div class="acc-inner"><div class="faq-a-body">
+        <p>Yes — and so would cars, phones, cash, and the postal service. Every general-purpose technology can be misused. The question is never whether a tool <em>can</em> enable harm, but whether the harm it enables outweighs the good it provides to the overwhelming majority who use it legitimately.</p>
+        <p>Privacy tools are used daily by journalists protecting sources, doctors safeguarding patient data, domestic abuse survivors hiding from abusers, activists in authoritarian states, lawyers maintaining client confidentiality, and billions of ordinary people who simply want to browse the internet without being profiled. Dismantling privacy infrastructure to catch criminals is like banning locks because burglars can also pick them. It leaves everyone else defenceless.</p>
+        <p>Criminals with sufficient motivation and resources will always find workarounds. The only lasting effect of weakening privacy tools is to leave law-abiding people exposed.</p>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="faq-item acc reveal">
+    <h3 class="acc-h">
+      <button type="button" class="acc-btn faq-btn" aria-expanded="false" aria-controls="faq-3">
+        <span class="faq-q">I'm doing nothing wrong — so I have nothing to worry about.</span>
+        <span class="acc-icon" aria-hidden="true"></span>
+      </button>
+    </h3>
+    <div class="acc-panel" id="faq-3">
+      <div class="acc-inner"><div class="faq-a-body">
+        <p>This argument sounds reasonable and is almost entirely wrong. Three reasons:</p>
+        <p><strong>First, what counts as "wrong" changes.</strong> Homosexuality was illegal in most of the world within living memory. Political dissent is criminalised in dozens of countries today. Helping a woman obtain an abortion is a criminal offence in several US states. The definition of wrongdoing shifts constantly — and surveillance infrastructure built under one government is inherited by the next.</p>
+        <p><strong>Second, you are already being judged by data you don't control.</strong> Insurance premiums, loan approvals, job applications, and border crossings are all increasingly decided by algorithmic analysis of data you didn't know was being collected. "Nothing to hide" doesn't protect you from being misclassified, flagged, or discriminated against based on inferred attributes.</p>
+        <p><strong>Third, privacy is not only about you.</strong> When you communicate with others, you make privacy decisions on their behalf. Journalists, activists, and people in dangerous situations depend on their contacts maintaining operational security. Your indifference to privacy can cost someone else dearly.</p>
+        <p>As Edward Snowden put it: arguing that you have nothing to hide because you have nothing to fear is like saying you have nothing to say so you don't need freedom of speech.</p>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="faq-item acc reveal">
+    <h3 class="acc-h">
+      <button type="button" class="acc-btn faq-btn" aria-expanded="false" aria-controls="faq-4">
+        <span class="faq-q">Doesn't age verification protect children online?</span>
+        <span class="acc-icon" aria-hidden="true"></span>
+      </button>
+    </h3>
+    <div class="acc-panel" id="faq-4">
+      <div class="acc-inner"><div class="faq-a-body">
+        <p>This is the most persuasive framing available for mandatory identity verification — and it deserves a serious answer, because the concern about children is genuine. But the proposed solution has four deep problems:</p>
+        <p><strong>It doesn't work.</strong> Age verification systems are bypassed trivially. Roblox's AI-powered face-scan system was defeated within days. Discord's verification was circumvented with freely available browser tools. A determined teenager faces a fifteen-minute inconvenience, while everyone else loses their anonymity permanently. <a href="https://www.wired.com/story/robloxs-ai-powered-age-verification-is-a-complete-mess/" target="_blank" rel="noopener">Wired ↗</a> <a href="https://www.pcgamer.com/hardware/someone-has-already-made-a-free-in-browser-3d-model-to-bypass-discord-age-verification-that-works-on-any-potato-computer/" target="_blank" rel="noopener">PC Gamer ↗</a></p>
+        <p><strong>It creates catastrophic security risks.</strong> Any system that verifies identity at scale becomes a database of who is online, when, and what they access. These databases are breached — it is not a question of if but when. A breach at a major identity verification provider in early 2026 exposed millions of users' personal data. <a href="https://fortune.com/2026/02/24/discord-peter-thiel-backed-persona-identity-verification-breach/" target="_blank" rel="noopener">Fortune ↗</a> <a href="https://www.newamerica.org/oti/reports/age-verification-the-complicated-effort-to-protect-youth-online/challenges-with-age-verification/" target="_blank" rel="noopener">New America ↗</a></p>
+        <p><strong>It is inaccurate in both directions.</strong> Biometric age estimation misclassifies adults as minors and minors as adults at significant rates, as trials for Australia's under-16 social media ban demonstrated. Adults lose access to legal content; the systems they were designed to protect children from remain porous. <a href="https://www.theguardian.com/news/2025/sep/19/how-accurate-are-age-checks-for-australias-under-16s-social-media-ban-what-trial-data-reveals" target="_blank" rel="noopener">The Guardian ↗</a></p>
+        <p><strong>It pushes children somewhere worse.</strong> When mainstream platforms become inaccessible, young people don't stop going online — they migrate to less visible spaces with fewer rules, less moderation, and no accountability. The platforms most likely to harm children are exactly the ones least likely to implement compliant age verification. Locking the front door of the internet does not protect anyone; it redirects them to the back alleys.</p>
+        <p>Child safety is a real goal. Mandatory internet-wide identity verification is not the tool — it is the pretext. The infrastructure it creates survives long after the stated justification is forgotten.</p>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="faq-item acc reveal">
+    <h3 class="acc-h">
+      <button type="button" class="acc-btn faq-btn" aria-expanded="false" aria-controls="faq-5">
+        <span class="faq-q">If encryption is banned, wouldn't that make us safer from terrorism?</span>
+        <span class="acc-icon" aria-hidden="true"></span>
+      </button>
+    </h3>
+    <div class="acc-panel" id="faq-5">
+      <div class="acc-inner"><div class="faq-a-body">
+        <p>This is the "going dark" argument, and law enforcement agencies have deployed it persistently for thirty years. It is also, on examination, almost entirely wrong.</p>
+        <p><strong>Weakening encryption doesn't weaken it only for terrorists.</strong> Encryption is mathematics. You cannot create a backdoor that only the good guys can use — a vulnerability by definition can be exploited by anyone who finds it. Every security researcher, cryptographer, and intelligence agency that has examined this proposal has reached the same conclusion: there is no such thing as a secure backdoor. When the FBI pushed Apple for a key to the San Bernardino iPhone, the consensus from the cryptography community was unanimous.</p>
+        <p><strong>Terrorists adapt; civilians don't.</strong> Determined adversaries — state-sponsored groups, organised criminals, serious terrorist networks — have the resources and motivation to use non-backdoored encryption, develop their own tools, or communicate through jurisdictions where backdoors don't apply. The practical effect of encryption bans is to leave ordinary citizens, businesses, hospitals, banks, and critical infrastructure exposed while sophisticated bad actors route around the restriction within days.</p>
+        <p><strong>The intelligence failures that precede major attacks are almost never about encryption.</strong> Post-attack investigations routinely reveal that agencies had prior information they failed to act on, not that communications were unreadable. The problem is analytical capacity and inter-agency coordination, not the existence of encryption. Sacrificing the security of billions of people to solve a problem that isn't actually encryption is a very poor trade.</p>
+        <p>Strong encryption is what keeps your banking, your medical records, your messages, and critical national infrastructure secure. Banning it to catch terrorists would be like banning locks to catch burglars — and finding that the burglars simply brought bolt cutters.</p>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="faq-item acc reveal">
+    <h3 class="acc-h">
+      <button type="button" class="acc-btn faq-btn" aria-expanded="false" aria-controls="faq-6">
+        <span class="faq-q">Are these tools legal?</span>
+        <span class="acc-icon" aria-hidden="true"></span>
+      </button>
+    </h3>
+    <div class="acc-panel" id="faq-6">
+      <div class="acc-inner"><div class="faq-a-body">
+        <p>In most democratic countries: yes, unambiguously. Using a VPN, running Tor, encrypting your messages, and transacting in privacy-focused cryptocurrency are all legal activities in the European Union, the United States, the United Kingdom, Canada, Australia, and the vast majority of the world's democracies. Signal, ProtonMail, and Firefox are consumer products used by hundreds of millions of people daily.</p>
+        <p>There are exceptions worth knowing about. Russia formally restricted VPN usage in 2017 and has tightened controls since. China operates the Great Firewall and technically prohibits unauthorised VPN use, though enforcement is uneven. Iran, North Korea, Belarus, and a handful of other authoritarian states restrict or ban privacy tools outright.</p>
+        <p>Note what this list tells you. The countries that ban privacy tools are also the countries with the worst human rights records, the most imprisoned journalists, and the most surveilled populations. The correlation is not coincidental — it is causal. <strong>A government that bans privacy tools is a government that fears what its citizens might say in private.</strong> The legality of these tools in your country is itself a data point about the character of your government.</p>
+        <p>If you are in a country where these tools are restricted: the tools still work, and many people in those countries use them anyway. That is precisely what this site is for.</p>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="faq-item acc reveal">
+    <h3 class="acc-h">
+      <button type="button" class="acc-btn faq-btn" aria-expanded="false" aria-controls="faq-7">
+        <span class="faq-q">Where do I start? This feels overwhelming.</span>
+        <span class="acc-icon" aria-hidden="true"></span>
+      </button>
+    </h3>
+    <div class="acc-panel" id="faq-7">
+      <div class="acc-inner"><div class="faq-a-body">
+        <p>It is less overwhelming than it looks. You do not need to do everything at once, and partial privacy is still genuinely valuable. Think of it as four steps, each one meaningful on its own:</p>
+        <p><strong>Step 1 — Browser.</strong> Switch to Firefox with uBlock Origin, LibreWolf, or Brave. This is a five-minute change that immediately stops the majority of third-party tracking, ad networks, and data collection that happens every time you open a webpage. If you do nothing else, do this.</p>
+        <p><strong>Step 2 — Search.</strong> Replace Google with DuckDuckGo or SearXNG. Google's core business model is building a profile of your interests, health concerns, political views, and personal relationships from your search history. DuckDuckGo keeps none of it. The search results are good enough for almost everything.</p>
+        <p><strong>Step 3 — Messaging.</strong> Install Signal and start using it with the people you communicate with most. One conversation moved to Signal is one conversation that can no longer be subpoenaed, sold, or hacked from a corporate server. You don't need to convince everyone — even a few key relationships matter.</p>
+        <p><strong>Step 4 — VPN.</strong> Add Mullvad or Proton VPN for situations where your network itself is untrustworthy: public wifi, your ISP selling your browsing history, or accessing content across borders. A VPN is not a silver bullet, but it meaningfully raises the cost of casual surveillance.</p>
+        <p>Those four steps cover the vast majority of everyday exposure for most people. Everything else in the toolkit — Monero, Tails OS, Qubes — exists for specific threat models. Start with step one today.</p>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="faq-item acc reveal">
+    <h3 class="acc-h">
+      <button type="button" class="acc-btn faq-btn" aria-expanded="false" aria-controls="faq-8">
+        <span class="faq-q">Isn't this already a lost cause? Big Tech knows everything anyway.</span>
+        <span class="acc-icon" aria-hidden="true"></span>
+      </button>
+    </h3>
+    <div class="acc-panel" id="faq-8">
+      <div class="acc-inner"><div class="faq-a-body">
+        <p>This is the most understandable objection and the most important one to push back on. Defeatism is the most effective tool surveillance has — it requires no coercion, just the widespread belief that resistance is futile.</p>
+        <p><strong>Partial privacy is real privacy.</strong> The goal is not to become invisible — it is to raise the cost of surveillance. Mass surveillance works because it is cheap: harvesting data from billions of people at essentially zero marginal cost per person. Every technical barrier you introduce — an encrypted message, a VPN connection, a browser that blocks trackers — increases the cost of surveilling you specifically. When enough people do this, mass surveillance becomes mass expensive surveillance, which is qualitatively different.</p>
+        <p><strong>Data minimisation matters even when it's incomplete.</strong> A company that doesn't have your search history can't sell it, leak it, or hand it to a government. A message encrypted end-to-end can't be read in a data breach. A transaction in Monero can't be frozen by a financial institution. Each tool you use removes one category of exposure, permanently, regardless of what other data exists about you elsewhere.</p>
+        <p><strong>The landscape is not static.</strong> Privacy tools are getting better, faster, and easier to use. Regulatory pressure is increasing. Public awareness is growing. The argument that "it's too late" was made in 2013 after Snowden, in 2018 after Cambridge Analytica, and will be made again after the next scandal. It has never been true. The people building Signal, Tor, Monero, and the rest are not losing — they are winning incrementally, on technical grounds, against adversaries with vastly more resources.</p>
+        <p>You cannot opt out of every system. You can make yourself significantly harder to surveil than the average person, protect your most sensitive communications, and support the infrastructure that makes privacy possible for everyone. That is not a lost cause. It is the only cause worth having.</p>
+      </div></div>
+    </div>
+  </div>
+
+  </div>
+</section>
+
+</main>
 
 <!-- FOOTER -->
 <footer>
@@ -1320,35 +1648,80 @@ footer {
 </footer>
 
 <script>
-// Cursor
-const cursor = document.getElementById('cursor');
-let mx = -100, my = -100;
-document.addEventListener('mousemove', e => {
-  mx = e.clientX; my = e.clientY;
-  cursor.style.left = mx + 'px';
-  cursor.style.top = my + 'px';
-});
-document.querySelectorAll('a, button, .tool-cat-header, .who-card').forEach(el => {
-  el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
-  el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
-});
+(function () {
+  'use strict';
+  var d = document;
+  var mq = function (q) { return window.matchMedia ? window.matchMedia(q).matches : false; };
+  var reduce = mq('(prefers-reduced-motion: reduce)');
 
-// Accordions
-function toggleCat(h) { h.parentElement.classList.toggle('open'); }
+  // 1. Scroll reveal. Runs first so content can never be left hidden.
+  var reveals = d.querySelectorAll('.reveal');
+  if (reduce || !('IntersectionObserver' in window)) {
+    reveals.forEach(function (el) { el.classList.add('visible'); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      var n = 0;
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var el = e.target;
+        io.unobserve(el);
+        setTimeout(function () { el.classList.add('visible'); }, 70 * n++);
+      });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    reveals.forEach(function (el) { io.observe(el); });
+  }
 
-// FAQ accordion
-function toggleFaq(el) { el.parentElement.classList.toggle('open'); }
-
-// Scroll reveal
-const obs = new IntersectionObserver((entries) => {
-  entries.forEach((e, i) => {
-    if (e.isIntersecting) {
-      setTimeout(() => e.target.classList.add('visible'), i * 60);
-      obs.unobserve(e.target);
-    }
+  // 2. Accordions (tool categories + FAQ). Native <button>: Enter/Space work.
+  d.querySelectorAll('.acc-btn').forEach(function (btn) {
+    var item = btn.closest('.acc');
+    btn.setAttribute('aria-expanded', String(item.classList.contains('open')));
+    btn.addEventListener('click', function () {
+      var open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      item.classList.toggle('open', open);
+    });
   });
-}, { threshold: 0.07 });
-document.querySelectorAll('.reveal, .manifesto-p').forEach(el => obs.observe(el));
+
+  // 3. Highlight the nav link for the section in view.
+  if ('IntersectionObserver' in window) {
+    var links = {};
+    d.querySelectorAll('.nav-links a').forEach(function (a) { links[a.hash.slice(1)] = a; });
+    var so = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        Object.keys(links).forEach(function (k) { links[k].removeAttribute('aria-current'); });
+        links[e.target.id].setAttribute('aria-current', 'true');
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    Object.keys(links).forEach(function (id) {
+      var s = d.getElementById(id);
+      if (s) so.observe(s);
+    });
+  }
+
+  // 4. Hero searchlight follows a fine pointer (otherwise it drifts via CSS).
+  var hero = d.querySelector('.hero');
+  var big = d.querySelector('.hero-big');
+  if (hero && big && !reduce && mq('(hover: hover) and (pointer: fine)')) {
+    var raf = 0, px = 0, py = 0;
+    hero.addEventListener('pointermove', function (e) {
+      px = e.clientX; py = e.clientY;
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0;
+        var r = big.getBoundingClientRect();
+        big.style.setProperty('--mx', ((px - r.left) / r.width * 100).toFixed(1) + '%');
+        big.style.setProperty('--my', ((py - r.top) / r.height * 100).toFixed(1) + '%');
+        big.classList.add('tracking');
+      });
+    });
+    hero.addEventListener('pointerleave', function () {
+      big.classList.remove('tracking');
+      big.style.removeProperty('--mx');
+      big.style.removeProperty('--my');
+    });
+  }
+})();
 </script>
 </body>
 </html>
