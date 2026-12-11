@@ -667,6 +667,45 @@ footer {
   .feed-grid { grid-template-columns: 1fr; }
   .feed-card { border-right: none; }
 }
+/* OPEN MODELS */
+.models-wrap { border-bottom: var(--rule); }
+.models-block { min-width: 0; }
+.models-block.full { grid-column: 1 / -1; }
+.models-label {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mid);
+  margin-bottom: 0.8rem;
+}
+.models-wrap a {
+  color: var(--mid);
+  text-decoration: none;
+  border-bottom: 1px solid #ccc;
+  transition: color 0.2s, border-color 0.2s;
+  font-family: var(--display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.models-wrap a:hover { color: var(--black); border-color: var(--black); }
+.models-wrap .tool-url { font-size: 0.7rem; letter-spacing: 0.1em; border-bottom-color: transparent; white-space: normal; overflow-wrap: anywhere; }
+.models-resources { border-top: var(--rule); }
+.models-resources .tool-cat-header { cursor: default; }
+.models-resources .tool-cat-header:hover { background: none; }
+.models-note {
+  padding: 1rem 1.8rem;
+  border-top: 1px solid #ddd;
+  font-family: var(--body);
+  font-style: italic;
+  font-size: 0.85rem;
+  color: var(--mid);
+}
+
 /* FAQ */
 .faq-wrap { border-bottom: var(--rule); }
 
@@ -752,6 +791,7 @@ footer {
     <li><a href="#manifesto">Manifesto</a></li>
     <li><a href="#who">Who</a></li>
     <li><a href="#tools">Tools</a></li>
+    <li><a href="#models">Models</a></li>
     <li><a href="#faq">FAQ</a></li>
   </ul>
   <div class="nav-right">No tracking · No cookies</div>
@@ -779,7 +819,7 @@ footer {
       <span class="hero-stat-label">Reasons needed to want privacy</span>
     </div>
     <div class="hero-stat">
-      <span class="hero-stat-num">23</span>
+      <span class="hero-stat-num">28</span>
       <span class="hero-stat-label">Curated open-source tools</span>
     </div>
     <div class="hero-stat">
@@ -1185,10 +1225,140 @@ footer {
   </div>
 </div>
 
+<!-- OPEN MODELS -->
+<div class="models-wrap" id="models">
+  <div class="section-header">
+    <div class="section-num">04</div>
+    <div class="section-title-bar">Open-Weight AI — Keep the Models in Your Hands.</div>
+  </div>
+  <div class="manifesto-body">
+    <div class="manifesto-left">
+      <div class="manifesto-big">Code<br>is<br>speech.</div>
+      <div class="manifesto-sub">A model you have downloaded is a file you own. A model you rent is a permission that can be withdrawn.</div>
+    </div>
+    <div class="manifesto-right">
+      <div class="models-block full">
+        <div class="models-label">The Problem</div>
+        <p class="manifesto-p full">An open-weight model is an AI model whose trained parameters — its weights — are published for anyone to download, run on their own hardware, study and modify, without asking a provider for access. In 2026 that freedom came under pressure. On 9 December, US Representatives Gottheimer and Moolenaar introduced the <a href="https://gottheimer.house.gov/posts/release-gottheimer-moolenaar-introduce-bipartisan-legislation-to-stop-cybercriminals-from-using-open-source-ai-hacking-tools" target="_blank" rel="noopener">TRACE Act ↗</a>, which would require platforms such as Hugging Face and GitHub to register anyone who uploads or downloads certain powerful AI models tied to China and other "countries of concern". A draft <a href="https://sarajacobs.house.gov/imo/media/doc/safe_ai_act.pdf" target="_blank" rel="noopener">SAFE AI Act ↗</a> released on 2 December would let a federal regulator freeze open-weight releases of covered frontier models. Officials have discussed a "name and shame" campaign against US companies running Chinese open-weight models (<a href="https://reason.com/2026/11/19/china-has-become-an-excuse-to-crack-down-on-ai-freedom/" target="_blank" rel="noopener">Reason ↗</a>), and China has proposed its own export controls on advanced AI (<a href="https://merics.org/en/comment/china-expands-its-toolbox-controlling-ai-technology" target="_blank" rel="noopener">MERICS ↗</a>).</p>
+        <p class="manifesto-p full">None of this is law yet, and downloading open models is still legal. But once a platform has to know who downloads a model, anonymous access is gone — and a model that can only be reached through a gatekeeper is no longer truly open. <strong>The time to download is before the door closes.</strong></p>
+      </div>
+      <div class="models-block">
+        <div class="models-label">Code Is Free Speech</div>
+        <p class="manifesto-p">In the 1990s the US government treated encryption software as a weapon and required a licence to publish it. Courts pushed back. In <a href="https://www.eff.org/cases/bernstein-v-us-dept-justice" target="_blank" rel="noopener">Bernstein v. US Department of Justice ↗</a>, a federal court found that "source code is speech", and in <a href="https://www.opn.ca6.uscourts.gov/opinions.pdf/00a0117p-06.pdf" target="_blank" rel="noopener">Junger v. Daley ↗</a> (2000) the Sixth Circuit held that source code is "an expressive means for the exchange of information and ideas" protected by the First Amendment.</p>
+      </div>
+      <div class="models-block">
+        <div class="models-label">&nbsp;</div>
+        <p class="manifesto-p">Model weights are not source code, and no court has ruled on whether they are speech. The argument carries over all the same: weights are information, a file of numbers that people copy, study and build on, and a licence or registration before you may publish or download one is the same kind of prior restraint the encryption cases rejected. <strong>Publishing a model is publishing information.</strong> (<a href="https://shouldbefree.org/open-weights" target="_blank" rel="noopener">Should Be Free ↗</a>, <a href="https://www.lawfaremedia.org/article/a-first-amendment-approach-to-regulating-ai-model-weights" target="_blank" rel="noopener">Lawfare ↗</a>)</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-category open reveal models-resources">
+    <div class="tool-cat-header">
+      <div class="tool-cat-num">↓</div>
+      <div class="tool-cat-name">Where to Download Models</div>
+      <div class="tool-cat-meta"><span>10 Resources</span></div>
+    </div>
+    <div class="tool-list">
+      <div class="tool-item">
+        <div class="tool-idx">01</div>
+        <div class="tool-body">
+          <div class="tool-name">Hugging Face</div>
+          <div class="tool-desc">The largest public hub for open models. Search by task, size and licence, and download weights directly, usually without an account.</div>
+          <a href="https://huggingface.co/models" target="_blank" rel="noopener" class="tool-url">huggingface.co/models ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-idx">02</div>
+        <div class="tool-body">
+          <div class="tool-name">Pirate Face</div>
+          <div class="tool-desc">A peer-to-peer torrent index of open models from Hugging Face, with every file checked against Hugging Face's own checksums, so a model stays downloadable from seeders even if its original page disappears. No account needed.</div>
+          <a href="https://pirateface.co" target="_blank" rel="noopener" class="tool-url">pirateface.co ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">P2P</span></div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-idx">03</div>
+        <div class="tool-body">
+          <div class="tool-name">ModelScope</div>
+          <div class="tool-desc">Alibaba's open model hub and a major source for Chinese open-weight families such as Qwen. Useful as a second copy when a model is hosted in more than one place.</div>
+          <a href="https://www.modelscope.ai" target="_blank" rel="noopener" class="tool-url">modelscope.ai ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-idx">04</div>
+        <div class="tool-body">
+          <div class="tool-name">Hugging Bay</div>
+          <div class="tool-desc">An independent catalogue and mirror of open AI models, with a recorded SHA-256 for each hosted file so you can check your download is byte-for-byte correct. Not affiliated with Hugging Face.</div>
+          <a href="https://huggingbay.xyz" target="_blank" rel="noopener" class="tool-url">huggingbay.xyz ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-idx">05</div>
+        <div class="tool-body">
+          <div class="tool-name">FrostByte</div>
+          <div class="tool-desc">A free, open-source desktop app from Blackfrost AI for macOS, Windows and Linux. It browses Hugging Face, shows which models fit your machine's memory, and downloads weights over HTTPS or peer-to-peer BitTorrent and IPFS swarms, including Pirate Face magnets, checking each file's SHA-256.</div>
+          <a href="https://frostbyte.si" target="_blank" rel="noopener" class="tool-url">frostbyte.si ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span><span class="badge badge-open">P2P</span></div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-idx">06</div>
+        <div class="tool-body">
+          <div class="tool-name">Ollama Library</div>
+          <div class="tool-desc">A catalogue of ready-to-run models for the free, open-source Ollama runner. One command downloads a model and runs it locally.</div>
+          <a href="https://ollama.com/library" target="_blank" rel="noopener" class="tool-url">ollama.com/library ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-idx">07</div>
+        <div class="tool-body">
+          <div class="tool-name">LM Studio</div>
+          <div class="tool-desc">A desktop app for Windows, macOS and Linux that finds, downloads and runs open models with a graphical interface. No command line needed.</div>
+          <a href="https://lmstudio.ai" target="_blank" rel="noopener" class="tool-url">lmstudio.ai ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-idx">08</div>
+        <div class="tool-body">
+          <div class="tool-name">llama.cpp</div>
+          <div class="tool-desc">The open-source engine behind many local runners, and the home of the GGUF format: compressed model files sized for ordinary laptops and phones.</div>
+          <a href="https://github.com/ggml-org/llama.cpp" target="_blank" rel="noopener" class="tool-url">github.com/ggml-org/llama.cpp ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-idx">09</div>
+        <div class="tool-body">
+          <div class="tool-name">Jan</div>
+          <div class="tool-desc">An open-source desktop app that runs models fully offline on your own machine, so your prompts never leave your computer.</div>
+          <a href="https://jan.ai" target="_blank" rel="noopener" class="tool-url">jan.ai ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-idx">10</div>
+        <div class="tool-body">
+          <div class="tool-name">GPT4All</div>
+          <div class="tool-desc">A free, open-source desktop chat app from Nomic that downloads and runs open models locally, including on hardware without a dedicated GPU.</div>
+          <a href="https://gpt4all.io" target="_blank" rel="noopener" class="tool-url">gpt4all.io ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open src</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="models-note">Check each model's licence before you redistribute it. Keep a local copy of anything you rely on.</p>
+</div>
+
 <!-- FAQ -->
 <div class="faq-wrap" id="faq">
   <div class="section-header">
-    <div class="section-num">04</div>
+    <div class="section-num">05</div>
     <div class="section-title-bar">Frequently Asked Questions</div>
   </div>
 
