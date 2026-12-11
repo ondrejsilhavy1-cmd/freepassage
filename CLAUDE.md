@@ -94,7 +94,7 @@ Because the site is one static file, any static host works with no build command
 
 ## Known issues / TODOs
 
-- **The hero tool count is wrong.** The hero stat says "23 Curated open-source tools", but the toolkit lists 28 `.tool-item` entries: 22 tools in categories A–E plus 2 directories and 4 news sources. Fix either the number or the wording.
+- **Hero tool count:** the hero stat says "28 Curated open-source tools", matching the 28 `.tool-item` entries in the toolkit (22 tools in A–E, 2 directories, 4 news sources). Update it when toolkit items change.
 - **The "No tracking" claim conflicts with Google Fonts.** The page says "No tracking · No cookies · No surveillance", yet it loads Google Fonts from Google's servers, which exposes visitors' IP addresses to Google. To keep the claim true, self-host the fonts.
 - **Dead CSS** remains from a removed news-feed feature: `.feed-wrap`, `.feed-controls`, `.feed-btn`, `.feed-grid`, `.feed-card`, `.feed-source`, `.spinner` and `@keyframes spin`. None of these classes are used in the HTML, but the responsive rules still mention them.
 - **Accessibility gaps:**
