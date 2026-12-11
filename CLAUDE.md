@@ -8,7 +8,7 @@ Guidance for working in this repository.
 
 - A **Manifesto**: the case against encryption bans, age/ID verification and mass surveillance.
 - **Who This Is For**: six audience cards.
-- **Open-Weight AI** (`#models`, section 04): a short summary of the 2026 pressure on open-weight and open-source LLMs (TRACE Act, draft SAFE AI Act, US and Chinese proposals), a "Code is speech" block citing *Bernstein* and *Junger v. Daley* and noting that no court has ruled on model weights, and an always-open list of 8 places to download or run open models (Hugging Face, Pirate Face, ModelScope, Ollama, LM Studio, llama.cpp, Jan, GPT4All). Its sources are dated December 2026; re-check them when the bills move.
+- **Open-Weight AI** (`#models`, section 04): a short summary of the 2026 pressure on open-weight and open-source LLMs (TRACE Act, draft SAFE AI Act, US and Chinese proposals), a "Code is speech" block citing *Bernstein* and *Junger v. Daley* and noting that no court has ruled on model weights, and an always-open list of 10 places to download or run open models (Hugging Face, Pirate Face, ModelScope, Hugging Bay, FrostByte, Ollama, LM Studio, llama.cpp, Jan, GPT4All). Hugging Bay is huggingbay.xyz (the X account @huggingbay); the similarly named thehuggingbay.io is a separate project. Its sources are dated December 2026; re-check them when the bills move.
 - **The Toolkit**: curated, open-source-first tools grouped into collapsible categories (VPN & network, messaging & email, privacy finance, browser & search, operating systems, no-KYC directories, privacy news sources). The page states there are no affiliate links.
 - An **FAQ** with expandable answers, some citing external sources.
 - A footer linking to EFF, Privacy Guides and EPIC.
@@ -29,7 +29,7 @@ The site describes itself as "No tracking · No cookies".
 
 ```
 .
-├── index.html   # the whole site (~1500 lines)
+├── index.html   # the whole site (~1520 lines)
 └── CLAUDE.md
 ```
 
@@ -44,16 +44,16 @@ Layout of `index.html`:
 | 827–845 | `#manifesto` (section 01) |
 | 848–891 | `#who`: six `.who-card` audience cards (section 02) |
 | 894–1220 | `#tools`: `.tool-category` blocks (A, B, …), each containing `.tool-item` entries with `.tool-name`, `.tool-desc` and a `.tool-url` link (section 03) |
-| 1223–1338 | `#models`: manifesto-style two-column body (`.models-block`, `.models-label`) with the problem summary and the code-is-speech text, then an always-open `.tool-category.models-resources` list of 8 `.tool-item` entries and a `.models-note` (section 04) |
-| 1341–1455 | `#faq`: `.faq-item` blocks (section 05) |
-| 1458–1473 | `<footer>` |
-| 1475–1505 | `<script>` |
+| 1228–1357 | `#models`: manifesto-style two-column body (`.models-block`, `.models-label`) with the problem summary and the code-is-speech text, then an always-open `.tool-category.models-resources` list of 10 `.tool-item` entries and a `.models-note` (section 04) |
+| 1358–1473 | `#faq`: `.faq-item` blocks (section 05) |
+| 1475–1491 | `<footer>` |
+| 1492–1522 | `<script>` |
 
 Conventions:
 - External links use `target="_blank" rel="noopener"` and end with ` ↗`.
 - Each tool category header shows a hand-written count (for example `5 Tools`). Update it whenever you add or remove a tool.
 - Sections are numbered by hand (`01`–`05`) and tool categories are lettered by hand (`A`, `B`, …).
-- The model resource list reuses the toolkit's `.tool-item` markup, so its hand-written count (`8 Resources`) must be updated when entries change. It is not collapsible (no `onclick`).
+- The model resource list reuses the toolkit's `.tool-item` markup, so its hand-written count (`10 Resources`) must be updated when entries change. It is not collapsible (no `onclick`).
 
 ## How to run locally
 
@@ -94,7 +94,7 @@ Because the site is one static file, any static host works with no build command
 
 ## Known issues / TODOs
 
-- **The hero tool count is wrong.** The hero stat says "23 Curated open-source tools", but the page lists 28 `.tool-item` entries: 22 tools in categories A–E plus 2 directories and 4 news sources. Fix either the number or the wording.
+- **The hero tool count is wrong.** The hero stat says "23 Curated open-source tools", but the toolkit lists 28 `.tool-item` entries: 22 tools in categories A–E plus 2 directories and 4 news sources. Fix either the number or the wording.
 - **The "No tracking" claim conflicts with Google Fonts.** The page says "No tracking · No cookies · No surveillance", yet it loads Google Fonts from Google's servers, which exposes visitors' IP addresses to Google. To keep the claim true, self-host the fonts.
 - **Dead CSS** remains from a removed news-feed feature: `.feed-wrap`, `.feed-controls`, `.feed-btn`, `.feed-grid`, `.feed-card`, `.feed-source`, `.spinner` and `@keyframes spin`. None of these classes are used in the HTML, but the responsive rules still mention them.
 - **Accessibility gaps:**
