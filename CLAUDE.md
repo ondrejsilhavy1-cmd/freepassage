@@ -53,7 +53,7 @@ Conventions:
 - External links use `target="_blank" rel="noopener"` and end with ` ↗`.
 - Each tool category header shows a hand-written count (for example `5 Tools`). Update it whenever you add or remove a tool.
 - Sections are numbered by hand (`01`–`05`) and tool categories are lettered by hand (`A`, `B`, …).
-- The model resource list reuses the toolkit's `.tool-item` markup, so its hand-written count (`10 Resources`) must be updated when entries change. It is not collapsible (no `onclick`).
+- The model resource list reuses the toolkit's `.tool-item` markup, so its hand-written count (`11 Resources`; item 11 is Venice, a hosted service rather than a download) must be updated when entries change. It is not collapsible (no `onclick`).
 
 ## How to run locally
 
