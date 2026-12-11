@@ -8,6 +8,7 @@ Guidance for working in this repository.
 
 - A **Manifesto**: the case against encryption bans, age/ID verification and mass surveillance.
 - **Who This Is For**: six audience cards.
+- **Open-Weight AI** (`#models`, section 04): a short summary of the 2026 pressure on open-weight and open-source LLMs (TRACE Act, draft SAFE AI Act, US and Chinese proposals), a "Code is speech" block citing *Bernstein* and *Junger v. Daley* and noting that no court has ruled on model weights, and an always-open list of 8 places to download or run open models (Hugging Face, Pirate Face, ModelScope, Ollama, LM Studio, llama.cpp, Jan, GPT4All). Its sources are dated December 2026; re-check them when the bills move.
 - **The Toolkit**: curated, open-source-first tools grouped into collapsible categories (VPN & network, messaging & email, privacy finance, browser & search, operating systems, no-KYC directories, privacy news sources). The page states there are no affiliate links.
 - An **FAQ** with expandable answers, some citing external sources.
 - A footer linking to EFF, Privacy Guides and EPIC.
@@ -28,7 +29,7 @@ The site describes itself as "No tracking · No cookies".
 
 ```
 .
-├── index.html   # the whole site (~1350 lines)
+├── index.html   # the whole site (~1500 lines)
 └── CLAUDE.md
 ```
 
@@ -37,20 +38,22 @@ Layout of `index.html`:
 | Lines (approx.) | Content |
 |---|---|
 | 1–8 | `<head>`: meta, title, Google Fonts link |
-| 9–743 | `<style>`: CSS variables in `:root` (`--black`, `--white`, `--mid`, `--display`, `--body`, …), then per-section styles; responsive breakpoints at 900px and 600px (~line 646) |
-| 747–758 | Cursor element and fixed `<nav>` (anchors `#manifesto`, `#who`, `#tools`, `#faq`) |
-| 761–790 | Hero section, including 4 headline stats |
-| 793–811 | `#manifesto` |
-| 814–857 | `#who`: six `.who-card` audience cards |
-| 860–1186 | `#tools`: `.tool-category` blocks (A, B, …), each containing `.tool-item` entries with `.tool-name`, `.tool-desc` and a `.tool-url` link |
-| 1189–1302 | `#faq`: `.faq-item` blocks |
-| 1305–1320 | `<footer>` |
-| 1322–1352 | `<script>` |
+| 9–776 | `<style>`: CSS variables in `:root` (`--black`, `--white`, `--mid`, `--display`, `--body`, …), then per-section styles, including `/* OPEN MODELS */` styles; responsive breakpoints at 900px and 600px |
+| 780–792 | Cursor element and fixed `<nav>` (anchors `#manifesto`, `#who`, `#tools`, `#models`, `#faq`) |
+| 794–824 | Hero section, including 4 headline stats |
+| 827–845 | `#manifesto` (section 01) |
+| 848–891 | `#who`: six `.who-card` audience cards (section 02) |
+| 894–1220 | `#tools`: `.tool-category` blocks (A, B, …), each containing `.tool-item` entries with `.tool-name`, `.tool-desc` and a `.tool-url` link (section 03) |
+| 1223–1338 | `#models`: manifesto-style two-column body (`.models-block`, `.models-label`) with the problem summary and the code-is-speech text, then an always-open `.tool-category.models-resources` list of 8 `.tool-item` entries and a `.models-note` (section 04) |
+| 1341–1455 | `#faq`: `.faq-item` blocks (section 05) |
+| 1458–1473 | `<footer>` |
+| 1475–1505 | `<script>` |
 
 Conventions:
 - External links use `target="_blank" rel="noopener"` and end with ` ↗`.
 - Each tool category header shows a hand-written count (for example `5 Tools`). Update it whenever you add or remove a tool.
-- Sections are numbered by hand (`01`–`04`) and tool categories are lettered by hand (`A`, `B`, …).
+- Sections are numbered by hand (`01`–`05`) and tool categories are lettered by hand (`A`, `B`, …).
+- The model resource list reuses the toolkit's `.tool-item` markup, so its hand-written count (`8 Resources`) must be updated when entries change. It is not collapsible (no `onclick`).
 
 ## How to run locally
 
