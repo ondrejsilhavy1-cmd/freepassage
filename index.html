@@ -706,6 +706,136 @@ footer {
   color: var(--mid);
 }
 
+/* FREEDOM INDEX LIVE WIDGET */
+.fi-widget {
+  border-top: var(--rule);
+  background: var(--white);
+}
+.fi-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.8rem;
+  border-bottom: 1px solid #ddd;
+  flex-wrap: wrap;
+}
+.fi-title {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--black);
+}
+.fi-badge {
+  display: inline-block;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--black);
+  color: var(--white);
+  background: var(--black);
+}
+.fi-badge.is-fallback {
+  background: transparent;
+  color: var(--mid);
+  border-color: #bbb;
+}
+.fi-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+}
+.fi-cell {
+  padding: 1.6rem 1.8rem;
+  border-right: 1px solid #ddd;
+  min-width: 0;
+}
+.fi-cell:last-child { border-right: none; }
+.fi-kicker {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mid);
+  margin-bottom: 0.35rem;
+}
+.fi-num {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 3.1rem;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--black);
+}
+.fi-num-sm {
+  font-size: 2.3rem;
+}
+.fi-sub {
+  margin-top: 0.55rem;
+  font-size: 0.84rem;
+  color: #444;
+  line-height: 1.45;
+}
+.fi-bar {
+  display: flex;
+  height: 8px;
+  width: 100%;
+  margin-top: 0.95rem;
+  border: 1px solid var(--black);
+  background: #eaeae6;
+  overflow: hidden;
+}
+.fi-bar-healthy { background: var(--black); width: 0%; transition: width 0.5s ease; }
+.fi-bar-scarce { background: #a8a8a3; width: 0%; transition: width 0.5s ease; }
+.fi-bar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 0.5rem;
+  font-family: var(--display);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mid);
+}
+.fi-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.3rem;
+  vertical-align: middle;
+}
+.fi-dot-healthy { background: var(--black); }
+.fi-dot-scarce { background: #a8a8a3; }
+.fi-dot-missing { background: #eaeae6; border: 1px solid #999; }
+.fi-fallback {
+  display: none;
+  padding: 1.4rem 1.8rem;
+  font-size: 0.9rem;
+  color: #444;
+}
+.fi-widget.is-error .fi-grid { display: none; }
+.fi-widget.is-error .fi-fallback { display: block; }
+@media (max-width: 900px) {
+  .fi-grid { grid-template-columns: 1fr; }
+  .fi-cell { border-right: none; border-bottom: 1px solid #ddd; }
+  .fi-cell:last-child { border-bottom: none; }
+}
+@media (max-width: 600px) {
+  .fi-header, .fi-cell, .fi-fallback { padding-left: 1.2rem; padding-right: 1.2rem; }
+  .fi-num { font-size: 2.6rem; }
+  .fi-num-sm { font-size: 2rem; }
+}
+
 /* FAQ */
 .faq-wrap { border-bottom: var(--rule); }
 
@@ -1379,9 +1509,49 @@ footer {
     <div class="manifesto-right">
       <div class="models-block full">
         <div class="models-label">Why This Matters</div>
-        <p class="manifesto-p full">Shadow libraries collect books, papers and documents that are scattered, paywalled or out of print, and make them searchable in one place. In December 2026 Anna's Archive, one of the largest, went offline. What survives is spread across mirrors, successor sites and archived copies, and those addresses change often.</p>
-        <p class="manifesto-p full">The list below starts with a monitor that tracks which sites are up and with Internet Archive copies of Anna's Archive's torrent lists, then names the libraries and search sites people are using instead. <strong>Knowledge that nobody keeps a copy of can be lost.</strong></p>
+        <p class="manifesto-p full">Shadow libraries collect books, papers and documents that are scattered, paywalled or out of print, and make them searchable in one place. Domains are regularly seized or taken offline and resurface at new addresses — Anna's Archive went down in December 2026 before returning at annasarchive.io — while mirrors, successor sites and archived torrent lists keep the collection reachable when any single address disappears.</p>
+        <p class="manifesto-p full">The list below opens with a live torrent-health tracker, an uptime monitor and Internet Archive copies of Anna's Archive's torrent lists, followed by Anna's Archive and other libraries and search sites. <strong>Knowledge that nobody keeps a copy of can be lost.</strong></p>
       </div>
+    </div>
+  </div>
+
+  <div class="fi-widget reveal" id="freedom-index-widget" aria-live="polite">
+    <div class="fi-header">
+      <div class="fi-title">
+        <span class="fi-badge" id="fi-badge">Live</span>
+        <span>Freedom Index — Anna's Archive Torrent Health</span>
+      </div>
+      <a href="https://freedomindex.dogpat.ch/" target="_blank" rel="noopener">freedomindex.dogpat.ch ↗</a>
+    </div>
+    <div class="fi-grid" id="fi-grid">
+      <div class="fi-cell">
+        <div class="fi-kicker">Healthy Pieces · 3+ Observed Copies (24h)</div>
+        <div class="fi-num" id="fi-healthy">—</div>
+        <div class="fi-sub" id="fi-pieces-sub">Checking live swarm snapshot…</div>
+        <div class="fi-bar" role="img" aria-label="Piece health breakdown">
+          <div class="fi-bar-healthy" id="fi-bar-healthy"></div>
+          <div class="fi-bar-scarce" id="fi-bar-scarce"></div>
+        </div>
+        <div class="fi-bar-legend">
+          <span><span class="fi-dot fi-dot-healthy"></span>3+ copies</span>
+          <span><span class="fi-dot fi-dot-scarce"></span>1–2 copies</span>
+          <span><span class="fi-dot fi-dot-missing"></span>0 copies</span>
+        </div>
+      </div>
+      <div class="fi-cell">
+        <div class="fi-kicker">Catalog Coverage</div>
+        <div class="fi-num fi-num-sm" id="fi-coverage">—</div>
+        <div class="fi-sub" id="fi-coverage-sub">Torrents measured in the last 24 hours</div>
+      </div>
+      <div class="fi-cell">
+        <div class="fi-kicker">Swarm Scanners</div>
+        <div class="fi-num fi-num-sm" id="fi-contributors">—</div>
+        <div class="fi-sub" id="fi-updated">Active contributors · fetched server-side (no tracking)</div>
+      </div>
+    </div>
+    <div class="fi-fallback" id="fi-fallback">
+      Live torrent-health reading is temporarily unavailable. Check current Anna's Archive swarm health directly at
+      <a href="https://freedomindex.dogpat.ch/" target="_blank" rel="noopener">freedomindex.dogpat.ch ↗</a>.
     </div>
   </div>
 
@@ -1405,7 +1575,7 @@ footer {
         <div class="tool-idx">02</div>
         <div class="tool-body">
           <div class="tool-name">Anna's Archive Torrents (Wayback Machine)</div>
-          <div class="tool-desc">A saved copy of Anna's Archive's torrents page, captured by the Internet Archive on 15 December 2026, after the site went offline. It lists the torrent files for the archive's collections.</div>
+          <div class="tool-desc">A saved copy of Anna's Archive's torrents page, captured by the Internet Archive on 15 December 2026 during the domain outage. It lists the torrent files for the archive's collections.</div>
           <a href="https://web.archive.org/web/20261215010922/https://annas-archive.gl/torrents" target="_blank" rel="noopener" class="tool-url">web.archive.org — annas-archive.gl/torrents ↗</a>
         </div>
         <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Archive</span></div>
@@ -1426,11 +1596,20 @@ footer {
     <div class="tool-cat-header">
       <div class="tool-cat-num">↓</div>
       <div class="tool-cat-name">Libraries &amp; Search</div>
-      <div class="tool-cat-meta"><span>9 Resources</span></div>
+      <div class="tool-cat-meta"><span>10 Resources</span></div>
     </div>
     <div class="tool-list">
       <div class="tool-item">
         <div class="tool-idx">04</div>
+        <div class="tool-body">
+          <div class="tool-name">Anna's Archive</div>
+          <div class="tool-desc">The largest open search engine for shadow libraries, indexing LibGen, Sci-Hub, Z-Library and other collections — advertising over 71 million books and 239 million papers. Domains change under legal pressure; check SLUM if an address goes down.</div>
+          <a href="https://annasarchive.io/" target="_blank" rel="noopener" class="tool-url">annasarchive.io ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Open</span></div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-idx">05</div>
         <div class="tool-body">
           <div class="tool-name">WeLib</div>
           <div class="tool-desc">A shadow library of books and academic papers. Its front page advertises 43 million books and 98 million papers.</div>
@@ -1439,7 +1618,7 @@ footer {
         <div class="tool-badges"><span class="badge badge-free">Free</span></div>
       </div>
       <div class="tool-item">
-        <div class="tool-idx">05</div>
+        <div class="tool-idx">06</div>
         <div class="tool-body">
           <div class="tool-name">Liber3</div>
           <div class="tool-desc">An ebook search engine that runs on ENS and IPFS, so it does not depend on a single domain or server.</div>
@@ -1448,7 +1627,7 @@ footer {
         <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">P2P</span></div>
       </div>
       <div class="tool-item">
-        <div class="tool-idx">06</div>
+        <div class="tool-idx">07</div>
         <div class="tool-body">
           <div class="tool-name">OceanofPDF</div>
           <div class="tool-desc">A library of ebooks available as PDF downloads.</div>
@@ -1457,7 +1636,7 @@ footer {
         <div class="tool-badges"><span class="badge badge-free">Free</span></div>
       </div>
       <div class="tool-item">
-        <div class="tool-idx">07</div>
+        <div class="tool-idx">08</div>
         <div class="tool-body">
           <div class="tool-name">BookSee</div>
           <div class="tool-desc">An electronic library for searching and downloading books for free.</div>
@@ -1466,7 +1645,7 @@ footer {
         <div class="tool-badges"><span class="badge badge-free">Free</span></div>
       </div>
       <div class="tool-item">
-        <div class="tool-idx">08</div>
+        <div class="tool-idx">09</div>
         <div class="tool-body">
           <div class="tool-name">BDeBooks</div>
           <div class="tool-desc">A multilingual library where you can read free books online or download them as PDF and EPUB.</div>
@@ -1475,7 +1654,7 @@ footer {
         <div class="tool-badges"><span class="badge badge-free">Free</span></div>
       </div>
       <div class="tool-item">
-        <div class="tool-idx">09</div>
+        <div class="tool-idx">10</div>
         <div class="tool-body">
           <div class="tool-name">EbookPDF</div>
           <div class="tool-desc">A search engine for ebooks, textbooks and academic PDFs.</div>
@@ -1484,7 +1663,7 @@ footer {
         <div class="tool-badges"><span class="badge badge-free">Free</span></div>
       </div>
       <div class="tool-item">
-        <div class="tool-idx">10</div>
+        <div class="tool-idx">11</div>
         <div class="tool-body">
           <div class="tool-name">KUPDF</div>
           <div class="tool-desc">A free document-sharing platform where users upload and share PDFs and other documents.</div>
@@ -1493,7 +1672,7 @@ footer {
         <div class="tool-badges"><span class="badge badge-free">Free</span></div>
       </div>
       <div class="tool-item">
-        <div class="tool-idx">11</div>
+        <div class="tool-idx">12</div>
         <div class="tool-body">
           <div class="tool-name">PDFCoffee</div>
           <div class="tool-desc">A document-sharing site for PDFs, Word and PowerPoint files, viewable in the browser.</div>
@@ -1502,7 +1681,7 @@ footer {
         <div class="tool-badges"><span class="badge badge-free">Free</span></div>
       </div>
       <div class="tool-item">
-        <div class="tool-idx">12</div>
+        <div class="tool-idx">13</div>
         <div class="tool-body">
           <div class="tool-name">eBookoz</div>
           <div class="tool-desc">A forum-style ebook index where members post and share ebooks.</div>
@@ -1680,6 +1859,62 @@ const obs = new IntersectionObserver((entries) => {
   });
 }, { threshold: 0.07 });
 document.querySelectorAll('.reveal, .manifesto-p').forEach(el => obs.observe(el));
+
+// Freedom Index live torrent health widget (server-side proxied via /api/freedom-index)
+(function loadFreedomIndex() {
+  const widget = document.getElementById('freedom-index-widget');
+  if (!widget) return;
+  const badge = document.getElementById('fi-badge');
+  const setError = () => {
+    widget.classList.add('is-error');
+    if (badge) {
+      badge.textContent = 'Link';
+      badge.classList.add('is-fallback');
+    }
+  };
+  const fmt = new Intl.NumberFormat('en-US');
+  const fmtAge = (ms) => {
+    if (!Number.isFinite(ms)) return '';
+    const diffSec = Math.max(0, Math.round((Date.now() - ms) / 1000));
+    if (diffSec < 90) return 'Updated just now';
+    if (diffSec < 3600) return 'Updated ' + Math.round(diffSec / 60) + ' min ago';
+    if (diffSec < 86400) return 'Updated ' + Math.round(diffSec / 3600) + ' hr ago';
+    return 'Updated ' + new Date(ms).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+  };
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
+
+  fetch('/api/freedom-index', {
+    headers: { Accept: 'application/json' },
+    signal: controller ? controller.signal : undefined,
+  })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+    .then((d) => {
+      if (timer) clearTimeout(timer);
+      if (!d || d.ok !== true || !d.healthyPercent || !Number.isFinite(d.totalPieces) || d.totalPieces <= 0) {
+        setError();
+        return;
+      }
+      document.getElementById('fi-healthy').textContent = d.healthyPercent + '%';
+      document.getElementById('fi-pieces-sub').textContent =
+        fmt.format(d.healthyPieces) + ' of ' + fmt.format(d.totalPieces) + ' measured pieces have 3+ copies';
+      const healthyW = Math.max(0, Math.min(100, (d.healthyPieces / d.totalPieces) * 100));
+      const scarceW = Math.max(0, Math.min(100 - healthyW, (d.scarcePieces / d.totalPieces) * 100));
+      document.getElementById('fi-bar-healthy').style.width = healthyW.toFixed(2) + '%';
+      document.getElementById('fi-bar-scarce').style.width = scarceW.toFixed(2) + '%';
+      document.getElementById('fi-coverage').textContent = d.coveragePercent;
+      document.getElementById('fi-coverage-sub').textContent =
+        fmt.format(d.torrentsMeasured) + ' of ' + fmt.format(d.catalogTotal) + ' torrents measured';
+      document.getElementById('fi-contributors').textContent = fmt.format(d.contributors);
+      const ageLabel = fmtAge(d.sampledMs);
+      document.getElementById('fi-updated').textContent =
+        (ageLabel ? ageLabel + ' · ' : '') + 'fetched server-side (no tracking)';
+    })
+    .catch(() => {
+      if (timer) clearTimeout(timer);
+      setError();
+    });
+})();
 </script>
 </body>
 </html>
