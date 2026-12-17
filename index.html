@@ -668,7 +668,7 @@ footer {
   .feed-card { border-right: none; }
 }
 /* OPEN MODELS */
-.models-wrap { border-bottom: var(--rule); }
+.models-wrap, .libraries-wrap { border-bottom: var(--rule); }
 .models-block { min-width: 0; }
 .models-block.full { grid-column: 1 / -1; }
 .models-label {
@@ -680,7 +680,7 @@ footer {
   color: var(--mid);
   margin-bottom: 0.8rem;
 }
-.models-wrap a {
+.models-wrap a, .libraries-wrap a {
   color: var(--mid);
   text-decoration: none;
   border-bottom: 1px solid #ccc;
@@ -692,11 +692,11 @@ footer {
   text-transform: uppercase;
   white-space: nowrap;
 }
-.models-wrap a:hover { color: var(--black); border-color: var(--black); }
-.models-wrap .tool-url { font-size: 0.7rem; letter-spacing: 0.1em; border-bottom-color: transparent; white-space: normal; overflow-wrap: anywhere; }
-.models-resources { border-top: var(--rule); }
-.models-resources .tool-cat-header { cursor: default; }
-.models-resources .tool-cat-header:hover { background: none; }
+.models-wrap a:hover, .libraries-wrap a:hover { color: var(--black); border-color: var(--black); }
+.models-wrap .tool-url, .libraries-wrap .tool-url { font-size: 0.7rem; letter-spacing: 0.1em; border-bottom-color: transparent; white-space: normal; overflow-wrap: anywhere; }
+.models-resources, .libraries-resources { border-top: var(--rule); }
+.models-resources .tool-cat-header, .libraries-resources .tool-cat-header { cursor: default; }
+.models-resources .tool-cat-header:hover, .libraries-resources .tool-cat-header:hover { background: none; }
 .models-note {
   padding: 1rem 1.8rem;
   border-top: 1px solid #ddd;
@@ -792,6 +792,7 @@ footer {
     <li><a href="#who">Who</a></li>
     <li><a href="#tools">Tools</a></li>
     <li><a href="#models">Models</a></li>
+    <li><a href="#libraries">Libraries</a></li>
     <li><a href="#faq">FAQ</a></li>
   </ul>
   <div class="nav-right">No tracking · No cookies</div>
@@ -1364,10 +1365,161 @@ footer {
   <p class="models-note">Check each model's licence before you redistribute it. Keep a local copy of anything you rely on.</p>
 </div>
 
+<!-- KNOWLEDGE ARCHIVES -->
+<div class="libraries-wrap" id="libraries">
+  <div class="section-header">
+    <div class="section-num">05</div>
+    <div class="section-title-bar">Knowledge Archives — Keep the Books Within Reach.</div>
+  </div>
+  <div class="manifesto-body">
+    <div class="manifesto-left">
+      <div class="manifesto-big">Know&shy;ledge<br>belongs<br>to all.</div>
+      <div class="manifesto-sub">A book you have downloaded is a copy you keep. A library that lives on one domain can vanish overnight.</div>
+    </div>
+    <div class="manifesto-right">
+      <div class="models-block full">
+        <div class="models-label">Why This Matters</div>
+        <p class="manifesto-p full">Shadow libraries collect books, papers and documents that are scattered, paywalled or out of print, and make them searchable in one place. In December 2026 Anna's Archive, one of the largest, went offline. What survives is spread across mirrors, successor sites and archived copies, and those addresses change often.</p>
+        <p class="manifesto-p full">The list below starts with a monitor that tracks which sites are up and with Internet Archive copies of Anna's Archive's torrent lists, then names the libraries and search sites people are using instead. <strong>Knowledge that nobody keeps a copy of can be lost.</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-category open reveal libraries-resources">
+    <div class="tool-cat-header">
+      <div class="tool-cat-num">↓</div>
+      <div class="tool-cat-name">Uptime &amp; Archives</div>
+      <div class="tool-cat-meta"><span>3 Resources</span></div>
+    </div>
+    <div class="tool-list">
+      <div class="tool-item">
+        <div class="tool-idx">01</div>
+        <div class="tool-body">
+          <div class="tool-name">Shadow Library Uptime Monitor (SLUM)</div>
+          <div class="tool-desc">A live status board for shadow libraries and their mirrors. It shows which sites are up, which sit behind a bot check, and which are down, so you can find a working copy when one address disappears.</div>
+          <a href="https://open-slum.org/" target="_blank" rel="noopener" class="tool-url">open-slum.org ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-idx">02</div>
+        <div class="tool-body">
+          <div class="tool-name">Anna's Archive Torrents (Wayback Machine)</div>
+          <div class="tool-desc">A saved copy of Anna's Archive's torrents page, captured by the Internet Archive on 15 December 2026, after the site went offline. It lists the torrent files for the archive's collections.</div>
+          <a href="https://web.archive.org/web/20261215010922/https://annas-archive.gl/torrents" target="_blank" rel="noopener" class="tool-url">web.archive.org — annas-archive.gl/torrents ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Archive</span></div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-idx">03</div>
+        <div class="tool-body">
+          <div class="tool-name">Anna's Archive Torrents JSON (Wayback Machine)</div>
+          <div class="tool-desc">The machine-readable version of the same list: Anna's Archive's torrents.json, captured by the Internet Archive on 10 December 2026. Useful for scripts and tools that track or fetch the torrents.</div>
+          <a href="https://web.archive.org/web/20261210013814if_/https://annas-archive.gl/dyn/torrents.json" target="_blank" rel="noopener" class="tool-url">web.archive.org — annas-archive.gl/dyn/torrents.json ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">Archive</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-category open reveal libraries-resources">
+    <div class="tool-cat-header">
+      <div class="tool-cat-num">↓</div>
+      <div class="tool-cat-name">Libraries &amp; Search</div>
+      <div class="tool-cat-meta"><span>9 Resources</span></div>
+    </div>
+    <div class="tool-list">
+      <div class="tool-item">
+        <div class="tool-idx">04</div>
+        <div class="tool-body">
+          <div class="tool-name">WeLib</div>
+          <div class="tool-desc">A shadow library of books and academic papers. Its front page advertises 43 million books and 98 million papers.</div>
+          <a href="https://welib.gl" target="_blank" rel="noopener" class="tool-url">welib.gl ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-idx">05</div>
+        <div class="tool-body">
+          <div class="tool-name">Liber3</div>
+          <div class="tool-desc">An ebook search engine that runs on ENS and IPFS, so it does not depend on a single domain or server.</div>
+          <a href="https://liber3.eth.limo" target="_blank" rel="noopener" class="tool-url">liber3.eth.limo ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-open">P2P</span></div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-idx">06</div>
+        <div class="tool-body">
+          <div class="tool-name">OceanofPDF</div>
+          <div class="tool-desc">A library of ebooks available as PDF downloads.</div>
+          <a href="https://oceanofpdf.com/" target="_blank" rel="noopener" class="tool-url">oceanofpdf.com ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-idx">07</div>
+        <div class="tool-body">
+          <div class="tool-name">BookSee</div>
+          <div class="tool-desc">An electronic library for searching and downloading books for free.</div>
+          <a href="https://booksee.org" target="_blank" rel="noopener" class="tool-url">booksee.org ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-idx">08</div>
+        <div class="tool-body">
+          <div class="tool-name">BDeBooks</div>
+          <div class="tool-desc">A multilingual library where you can read free books online or download them as PDF and EPUB.</div>
+          <a href="https://bdebooks.com" target="_blank" rel="noopener" class="tool-url">bdebooks.com ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-idx">09</div>
+        <div class="tool-body">
+          <div class="tool-name">EbookPDF</div>
+          <div class="tool-desc">A search engine for ebooks, textbooks and academic PDFs.</div>
+          <a href="https://ebookpdf.com" target="_blank" rel="noopener" class="tool-url">ebookpdf.com ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-idx">10</div>
+        <div class="tool-body">
+          <div class="tool-name">KUPDF</div>
+          <div class="tool-desc">A free document-sharing platform where users upload and share PDFs and other documents.</div>
+          <a href="https://kupdf.net/" target="_blank" rel="noopener" class="tool-url">kupdf.net ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-idx">11</div>
+        <div class="tool-body">
+          <div class="tool-name">PDFCoffee</div>
+          <div class="tool-desc">A document-sharing site for PDFs, Word and PowerPoint files, viewable in the browser.</div>
+          <a href="https://pdfcoffee.com" target="_blank" rel="noopener" class="tool-url">pdfcoffee.com ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-idx">12</div>
+        <div class="tool-body">
+          <div class="tool-name">eBookoz</div>
+          <div class="tool-desc">A forum-style ebook index where members post and share ebooks.</div>
+          <a href="https://ebookoz.net" target="_blank" rel="noopener" class="tool-url">ebookoz.net ↗</a>
+        </div>
+        <div class="tool-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="models-note">Addresses change often; check SLUM for the current status. Keep a local copy of anything you rely on.</p>
+</div>
+
 <!-- FAQ -->
 <div class="faq-wrap" id="faq">
   <div class="section-header">
-    <div class="section-num">05</div>
+    <div class="section-num">06</div>
     <div class="section-title-bar">Frequently Asked Questions</div>
   </div>
 
